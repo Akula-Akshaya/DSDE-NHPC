@@ -1,0 +1,12 @@
+design P2_k1_d0.0 rc=0
+design P2_k1_d1.0 rc=0
+design P3_k1_d0.0 rc=0
+design P3_k1_d1.0 rc=0
+design P3_k2_d0.0 rc=0
+design P3_k2_d1.0 rc=0
+design P4_k1_d0.0 rc=0
+design P4_k1_d1.0 rc=0
+design P4_k2_d0.0 rc=0
+design P4_k2_d1.0 rc=0
+design P4_k3_d0.0 rc=0
+design P4_k3_d1.0 rc=0

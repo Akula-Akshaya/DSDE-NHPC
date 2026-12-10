@@ -1,0 +1,24 @@
+2026-12-10T19:30:06+05:30 binary md5: 4e810d56537a488ea49cf482b492d7dc (expect 4e810d56537a488ea49cf482b492d7dc, the v1 archived binary)
+2026-12-10T19:30:06+05:30 mpirun --oversubscribe -np 32 (P=32 on 8 logical CPUs: oversubscribed, as in the k=2 extension)
+2026-12-10T19:30:06+05:30 design k=6 d=0.0 rc=0
+2026-12-10T19:30:06+05:30 design k=6 d=0.5 rc=0
+2026-12-10T19:30:06+05:30 design k=12 d=0.0 rc=0
+2026-12-10T19:30:09+05:30 gate ext_P32_k6_m64_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:30:17+05:30 timed ext_P32_k6_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=8
+2026-12-10T19:30:18+05:30 gate ext_P32_k6_m4096_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:30:22+05:30 timed ext_P32_k6_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=4
+2026-12-10T19:30:23+05:30 gate ext_P32_k6_m262144_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:30:46+05:30 timed ext_P32_k6_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=23
+2026-12-10T19:30:46+05:30 gate ext_P32_k6_m64_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:30:49+05:30 timed ext_P32_k6_m64_d0.5 rc=0 rows=800 (expect 800) wall_s=3
+2026-12-10T19:30:50+05:30 gate ext_P32_k6_m4096_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:30:53+05:30 timed ext_P32_k6_m4096_d0.5 rc=0 rows=800 (expect 800) wall_s=3
+2026-12-10T19:30:54+05:30 gate ext_P32_k6_m262144_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:31:26+05:30 timed ext_P32_k6_m262144_d0.5 rc=0 rows=800 (expect 800) wall_s=32
+2026-12-10T19:31:27+05:30 gate ext_P32_k12_m64_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:31:27+05:30 timed ext_P32_k12_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=0
+2026-12-10T19:31:28+05:30 gate ext_P32_k12_m4096_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:31:31+05:30 timed ext_P32_k12_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=3
+2026-12-10T19:31:32+05:30 gate ext_P32_k12_m262144_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:32:06+05:30 timed ext_P32_k12_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=34
+2026-12-10T19:32:06+05:30 done

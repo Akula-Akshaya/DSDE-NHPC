@@ -1,0 +1,84 @@
+#!/bin/bash
+# Part 1 -- reproduction sweep (PEX, PCX, RSX, NBX; uniform out-degree).
+# Status: PREPARED, NOT SUBMITTED. Submit only after explicit user approval
+# and after experiments/validate_matrix.pbs has passed on the cluster.
+#
+# Design (docs/research/reproduction_and_extension_design.md, section 3):
+#   P in {8, 16, 32, 64}, k = 6 for every P (P-1 >= 6 holds; no clamping:
+#   the benchmark exits with an error if k is out of range), d = 0 (uniform),
+#   m = 512 B fixed, 1000 timed rounds, 5 warm-ups.
+#   Placement: 16 ranks per node, 4 exclusive nodes. P <= 16 uses node 1 only;
+#   P = 32 uses nodes 1-2; P = 64 uses nodes 1-4.
+#
+# Each P is gated first: one -v run (4 protocols, correctness only). If any gate
+# fails, the job stops before any timing run is made.
+#PBS -N dsde_repro
+#PBS -l select=4:ncpus=16:mpiprocs=16
+#PBS -l place=scatter:excl
+#PBS -l walltime=01:30:00
+#PBS -j oe
+
+PROJ="$HOME/BT2024215/DSDE_Project"
+cd "$PROJ" || exit 1
+OUT="$PROJ/results/reproduction/${PBS_JOBID}"
+mkdir -p "$OUT/raw" "$OUT/gate"
+MANIFEST="$OUT/manifest.txt"
+
+{
+  echo "job=${PBS_JOBID} host=$(hostname) user=$(whoami) date=$(date -Is)"
+  echo "nodefile:"; cat "$PBS_NODEFILE"
+  echo "mpicc: $(which mpicc)"; mpicc -v 2>&1 | head -1
+} > "$OUT/env.txt"
+
+# Build on the compute node and freeze the binary used for this job
+cd "$PROJ/src" && make clean >/dev/null 2>&1; make > "$OUT/build.log" 2>&1
+build_rc=$?
+echo "build_rc=$build_rc" >> "$MANIFEST"
+[ $build_rc -eq 0 ] || { echo "BUILD FAILED"; exit 2; }
+cp "$PROJ/src/benchmark" "$OUT/benchmark.bin"
+echo "binary_md5 $(md5sum "$OUT/benchmark.bin" | cut -d' ' -f1)" >> "$MANIFEST"
+cd "$PROJ" || exit 1
+
+BIN="$OUT/benchmark.bin"
+K=6
+M=512
+D=0.0
+
+# Gate: correctness for every P before any timing (4 protocols x 1 rep, -v)
+for P in 8 16 32 64; do
+  tag="P${P}_k${K}_m${M}_d${D}"
+  mpirun -f "$PBS_NODEFILE" -np "$P" "$BIN" -k "$K" -m "$M" -d "$D" -r 1 -w 0 -v \
+         > "$OUT/gate/$tag.csv" 2> "$OUT/gate/$tag.err"
+  rc=$?
+  ok=$(grep -c "Validation OK" "$OUT/gate/$tag.err")
+  bad=$(grep -c -E "VALIDATION (FAILED|ERROR)" "$OUT/gate/$tag.err")
+  echo "gate $tag rc=$rc ok=$ok bad=$bad" >> "$MANIFEST"
+  if [ $rc -ne 0 ] || [ "$bad" -ne 0 ] || [ "$ok" -ne 4 ]; then
+    echo "GATE FAILED for $tag -- no timing runs made" >> "$MANIFEST"
+    echo "GATE FAILED for $tag"
+    exit 3
+  fi
+done
+
+# Timed runs: one CSV per process count (one header per file, as plot_results.py expects).
+# Each repetition runs the four protocols interleaved on one shared neighbour list.
+ALL_OK=1
+for P in 8 16 32 64; do
+  tag="repro_P${P}_k${K}_m${M}_d${D}"
+  mpirun -f "$PBS_NODEFILE" -np "$P" "$BIN" -k "$K" -m "$M" -d "$D" -r 1000 -w 5 \
+         > "$OUT/raw/$tag.csv" 2> "$OUT/raw/$tag.err"
+  rc=$?
+  rows=$(($(wc -l < "$OUT/raw/$tag.csv") - 1))
+  echo "timed $tag rc=$rc rows=$rows (expect 4000)" >> "$MANIFEST"
+  if [ $rc -ne 0 ] || [ "$rows" -ne 4000 ]; then ALL_OK=0; fi
+done
+
+# Completion marker: read by experiments/sweep_extension.pbs. Written only when every
+# timed run finished with rc=0 and 4000 rows, and every gate passed (gate failures exit earlier).
+if [ $ALL_OK -eq 1 ]; then
+  echo "reproduction_complete 1" >> "$MANIFEST"
+else
+  echo "reproduction_complete 0" >> "$MANIFEST"
+fi
+echo "output_dir=$OUT" >> "$MANIFEST"
+echo "done: $OUT"

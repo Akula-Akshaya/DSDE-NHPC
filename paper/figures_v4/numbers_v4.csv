@@ -1,0 +1,125 @@
+figure,item,value,ci_lo,ci_hi,unit,source
+fig1,P=8 PEX median,61.1,55.3,67.2,us,repro_P8_k6_m512_d0.0.csv
+fig1,P=8 PCX median,64.8,61.5,69.4,us,repro_P8_k6_m512_d0.0.csv
+fig1,P=8 RSX median,114.6,111.9,117.4,us,repro_P8_k6_m512_d0.0.csv
+fig1,P=8 NBX median,84.7,80.3,87.1,us,repro_P8_k6_m512_d0.0.csv
+fig1,P=16 PEX median,131.7,130.5,133.1,us,repro_P16_k6_m512_d0.0.csv
+fig1,P=16 PCX median,124.4,122.6,125.8,us,repro_P16_k6_m512_d0.0.csv
+fig1,P=16 RSX median,186.8,184.5,188.8,us,repro_P16_k6_m512_d0.0.csv
+fig1,P=16 NBX median,138.6,136.8,140.7,us,repro_P16_k6_m512_d0.0.csv
+fig1,P=32 PEX median,403.0,395.3,409.6,us,repro_P32_k6_m512_d0.0.csv
+fig1,P=32 PCX median,397.2,390.1,403.8,us,repro_P32_k6_m512_d0.0.csv
+fig1,P=32 RSX median,636.9,627.2,645.4,us,repro_P32_k6_m512_d0.0.csv
+fig1,P=32 NBX median,445.6,440.5,452.7,us,repro_P32_k6_m512_d0.0.csv
+fig1,P=64 PEX median,1594.7,1543.6,1631.6,us,repro_P64_k6_m512_d0.0.csv
+fig1,P=64 PCX median,1499.0,1466.5,1544.5,us,repro_P64_k6_m512_d0.0.csv
+fig1,P=64 RSX median,2508.0,2426.9,2641.2,us,repro_P64_k6_m512_d0.0.csv
+fig1,P=64 NBX median,1808.7,1774.4,1863.5,us,repro_P64_k6_m512_d0.0.csv
+fig2,k=2 m=64 d=0.0 PEX median,354.1,345.3,375.0,us,ext_P32_k2_m64_d0.0.csv
+fig2,k=2 m=64 d=0.0 PCX median,350.8,335.5,370.0,us,ext_P32_k2_m64_d0.0.csv
+fig2,k=2 m=64 d=0.0 RSX median,492.1,465.3,512.0,us,ext_P32_k2_m64_d0.0.csv
+fig2,k=2 m=64 d=0.0 NBX median,401.4,375.3,431.9,us,ext_P32_k2_m64_d0.0.csv
+fig2,k=2 m=4096 d=0.0 PEX median,604.3,574.2,711.3,us,ext_P32_k2_m4096_d0.0.csv
+fig2,k=2 m=4096 d=0.0 PCX median,610.0,550.1,779.9,us,ext_P32_k2_m4096_d0.0.csv
+fig2,k=2 m=4096 d=0.0 RSX median,857.0,774.5,942.5,us,ext_P32_k2_m4096_d0.0.csv
+fig2,k=2 m=4096 d=0.0 NBX median,626.5,572.3,772.7,us,ext_P32_k2_m4096_d0.0.csv
+fig2,k=2 m=262144 d=0.0 PEX median,4423.1,3912.3,4661.2,us,ext_P32_k2_m262144_d0.0.csv
+fig2,k=2 m=262144 d=0.0 PCX median,4404.3,3947.9,5097.8,us,ext_P32_k2_m262144_d0.0.csv
+fig2,k=2 m=262144 d=0.0 RSX median,5283.7,4790.6,5640.0,us,ext_P32_k2_m262144_d0.0.csv
+fig2,k=2 m=262144 d=0.0 NBX median,4980.0,4635.6,5631.3,us,ext_P32_k2_m262144_d0.0.csv
+fig2,k=2 m=64 d=0.5 PEX median,546.0,505.0,620.4,us,ext_P32_k2_m64_d0.5.csv
+fig2,k=2 m=64 d=0.5 PCX median,512.1,490.2,568.5,us,ext_P32_k2_m64_d0.5.csv
+fig2,k=2 m=64 d=0.5 RSX median,847.7,748.9,1036.6,us,ext_P32_k2_m64_d0.5.csv
+fig2,k=2 m=64 d=0.5 NBX median,646.3,582.5,786.1,us,ext_P32_k2_m64_d0.5.csv
+fig2,k=2 m=4096 d=0.5 PEX median,666.8,619.0,733.4,us,ext_P32_k2_m4096_d0.5.csv
+fig2,k=2 m=4096 d=0.5 PCX median,607.3,561.5,667.6,us,ext_P32_k2_m4096_d0.5.csv
+fig2,k=2 m=4096 d=0.5 RSX median,964.2,858.6,1065.1,us,ext_P32_k2_m4096_d0.5.csv
+fig2,k=2 m=4096 d=0.5 NBX median,681.6,622.4,768.9,us,ext_P32_k2_m4096_d0.5.csv
+fig2,k=2 m=262144 d=0.5 PEX median,6493.2,6005.1,7236.9,us,ext_P32_k2_m262144_d0.5.csv
+fig2,k=2 m=262144 d=0.5 PCX median,7008.1,6342.4,7631.6,us,ext_P32_k2_m262144_d0.5.csv
+fig2,k=2 m=262144 d=0.5 RSX median,7765.3,7042.1,8450.7,us,ext_P32_k2_m262144_d0.5.csv
+fig2,k=2 m=262144 d=0.5 NBX median,7233.8,6813.9,7631.4,us,ext_P32_k2_m262144_d0.5.csv
+fig2,k=2 m=64 d=1.0 PEX median,562.1,523.2,655.8,us,ext_P32_k2_m64_d1.0.csv
+fig2,k=2 m=64 d=1.0 PCX median,504.9,467.8,562.1,us,ext_P32_k2_m64_d1.0.csv
+fig2,k=2 m=64 d=1.0 RSX median,973.9,839.7,1119.9,us,ext_P32_k2_m64_d1.0.csv
+fig2,k=2 m=64 d=1.0 NBX median,729.9,646.2,882.1,us,ext_P32_k2_m64_d1.0.csv
+fig2,k=2 m=4096 d=1.0 PEX median,594.8,564.8,631.2,us,ext_P32_k2_m4096_d1.0.csv
+fig2,k=2 m=4096 d=1.0 PCX median,558.4,533.6,594.5,us,ext_P32_k2_m4096_d1.0.csv
+fig2,k=2 m=4096 d=1.0 RSX median,992.3,916.2,1071.7,us,ext_P32_k2_m4096_d1.0.csv
+fig2,k=2 m=4096 d=1.0 NBX median,626.1,567.6,680.6,us,ext_P32_k2_m4096_d1.0.csv
+fig2,k=2 m=262144 d=1.0 PEX median,16574.9,14873.7,17900.5,us,ext_P32_k2_m262144_d1.0.csv
+fig2,k=2 m=262144 d=1.0 PCX median,15222.0,13536.7,17209.4,us,ext_P32_k2_m262144_d1.0.csv
+fig2,k=2 m=262144 d=1.0 RSX median,19959.5,16848.8,24672.3,us,ext_P32_k2_m262144_d1.0.csv
+fig2,k=2 m=262144 d=1.0 NBX median,17032.9,15781.3,18864.6,us,ext_P32_k2_m262144_d1.0.csv
+fig2,k=6 m=64 d=0.0 PEX median,516.8,478.1,562.1,us,ext_P32_k6_m64_d0.0.csv
+fig2,k=6 m=64 d=0.0 PCX median,480.4,430.7,562.5,us,ext_P32_k6_m64_d0.0.csv
+fig2,k=6 m=64 d=0.0 RSX median,808.0,763.7,946.4,us,ext_P32_k6_m64_d0.0.csv
+fig2,k=6 m=64 d=0.0 NBX median,581.4,541.0,641.8,us,ext_P32_k6_m64_d0.0.csv
+fig2,k=6 m=4096 d=0.0 PEX median,633.3,587.2,692.4,us,ext_P32_k6_m4096_d0.0.csv
+fig2,k=6 m=4096 d=0.0 PCX median,656.3,617.1,730.4,us,ext_P32_k6_m4096_d0.0.csv
+fig2,k=6 m=4096 d=0.0 RSX median,927.2,886.6,1042.3,us,ext_P32_k6_m4096_d0.0.csv
+fig2,k=6 m=4096 d=0.0 NBX median,747.2,708.7,788.9,us,ext_P32_k6_m4096_d0.0.csv
+fig2,k=6 m=262144 d=0.0 PEX median,10846.2,10234.3,11944.4,us,ext_P32_k6_m262144_d0.0.csv
+fig2,k=6 m=262144 d=0.0 PCX median,11372.3,9632.7,12718.3,us,ext_P32_k6_m262144_d0.0.csv
+fig2,k=6 m=262144 d=0.0 RSX median,12049.8,10941.8,12815.0,us,ext_P32_k6_m262144_d0.0.csv
+fig2,k=6 m=262144 d=0.0 NBX median,12823.7,11603.2,14124.7,us,ext_P32_k6_m262144_d0.0.csv
+fig2,k=6 m=64 d=0.5 PEX median,464.9,435.9,541.6,us,ext_P32_k6_m64_d0.5.csv
+fig2,k=6 m=64 d=0.5 PCX median,425.2,399.0,458.5,us,ext_P32_k6_m64_d0.5.csv
+fig2,k=6 m=64 d=0.5 RSX median,850.4,798.3,966.0,us,ext_P32_k6_m64_d0.5.csv
+fig2,k=6 m=64 d=0.5 NBX median,583.5,538.6,644.7,us,ext_P32_k6_m64_d0.5.csv
+fig2,k=6 m=4096 d=0.5 PEX median,704.5,648.4,798.6,us,ext_P32_k6_m4096_d0.5.csv
+fig2,k=6 m=4096 d=0.5 PCX median,664.7,619.5,746.1,us,ext_P32_k6_m4096_d0.5.csv
+fig2,k=6 m=4096 d=0.5 RSX median,1049.6,964.3,1189.7,us,ext_P32_k6_m4096_d0.5.csv
+fig2,k=6 m=4096 d=0.5 NBX median,722.8,665.6,848.0,us,ext_P32_k6_m4096_d0.5.csv
+fig2,k=6 m=262144 d=0.5 PEX median,18072.0,16526.5,19691.2,us,ext_P32_k6_m262144_d0.5.csv
+fig2,k=6 m=262144 d=0.5 PCX median,17755.6,16194.1,19667.0,us,ext_P32_k6_m262144_d0.5.csv
+fig2,k=6 m=262144 d=0.5 RSX median,19108.3,17700.3,21168.4,us,ext_P32_k6_m262144_d0.5.csv
+fig2,k=6 m=262144 d=0.5 NBX median,18266.8,16448.0,19218.8,us,ext_P32_k6_m262144_d0.5.csv
+fig2,k=12 m=64 d=0.0 PEX median,533.2,498.3,576.3,us,ext_P32_k12_m64_d0.0.csv
+fig2,k=12 m=64 d=0.0 PCX median,485.9,468.0,516.3,us,ext_P32_k12_m64_d0.0.csv
+fig2,k=12 m=64 d=0.0 RSX median,986.6,941.8,1053.0,us,ext_P32_k12_m64_d0.0.csv
+fig2,k=12 m=64 d=0.0 NBX median,701.8,653.5,755.0,us,ext_P32_k12_m64_d0.0.csv
+fig2,k=12 m=4096 d=0.0 PEX median,924.9,854.0,984.3,us,ext_P32_k12_m4096_d0.0.csv
+fig2,k=12 m=4096 d=0.0 PCX median,866.8,817.0,901.4,us,ext_P32_k12_m4096_d0.0.csv
+fig2,k=12 m=4096 d=0.0 RSX median,1499.8,1407.1,1646.8,us,ext_P32_k12_m4096_d0.0.csv
+fig2,k=12 m=4096 d=0.0 NBX median,1130.8,1025.2,1264.3,us,ext_P32_k12_m4096_d0.0.csv
+fig2,k=12 m=262144 d=0.0 PEX median,21096.0,19916.0,22786.9,us,ext_P32_k12_m262144_d0.0.csv
+fig2,k=12 m=262144 d=0.0 PCX median,21077.9,19506.8,21993.4,us,ext_P32_k12_m262144_d0.0.csv
+fig2,k=12 m=262144 d=0.0 RSX median,22645.2,21599.6,23982.3,us,ext_P32_k12_m262144_d0.0.csv
+fig2,k=12 m=262144 d=0.0 NBX median,22184.2,21064.5,23400.3,us,ext_P32_k12_m262144_d0.0.csv
+fig2,skew ratio k=2 m=64 d=0.5/d=0 PEX,1.542,1.386,1.750,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=0.5/d=0 PCX,1.460,1.349,1.624,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=0.5/d=0 RSX,1.722,1.522,2.134,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=0.5/d=0 NBX,1.610,1.425,1.994,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=1.0/d=0 PEX,1.587,1.462,1.849,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=1.0/d=0 PCX,1.439,1.313,1.634,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=1.0/d=0 RSX,1.979,1.727,2.344,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=64 d=1.0/d=0 NBX,1.818,1.572,2.264,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=64 d=0.5/d=0 PEX,0.900,0.815,1.065,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=64 d=0.5/d=0 PCX,0.885,0.742,0.991,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=64 d=0.5/d=0 RSX,1.052,0.885,1.205,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=64 d=0.5/d=0 NBX,1.004,0.875,1.136,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=0.5/d=0 PEX,1.103,0.914,1.226,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=0.5/d=0 PCX,0.996,0.761,1.147,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=0.5/d=0 RSX,1.125,0.961,1.297,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=0.5/d=0 NBX,1.088,0.897,1.247,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=1.0/d=0 PEX,0.984,0.823,1.072,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=1.0/d=0 PCX,0.915,0.705,1.027,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=1.0/d=0 RSX,1.158,1.012,1.300,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=4096 d=1.0/d=0 NBX,0.999,0.816,1.129,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=4096 d=0.5/d=0 PEX,1.113,0.994,1.291,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=4096 d=0.5/d=0 PCX,1.013,0.886,1.147,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=4096 d=0.5/d=0 RSX,1.132,0.990,1.299,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=4096 d=0.5/d=0 NBX,0.967,0.883,1.155,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=0.5/d=0 PEX,1.468,1.335,1.730,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=0.5/d=0 PCX,1.591,1.327,1.816,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=0.5/d=0 RSX,1.470,1.269,1.684,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=0.5/d=0 NBX,1.453,1.268,1.600,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=1.0/d=0 PEX,3.747,3.309,4.321,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=1.0/d=0 PCX,3.456,2.822,4.039,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=1.0/d=0 RSX,3.778,3.088,4.797,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=2 m=262144 d=1.0/d=0 NBX,3.420,2.933,3.884,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=262144 d=0.5/d=0 PEX,1.666,1.482,1.847,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=262144 d=0.5/d=0 PCX,1.561,1.343,1.885,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=262144 d=0.5/d=0 RSX,1.586,1.424,1.825,ratio,ratio of medians; CI from independent bootstraps
+fig2,skew ratio k=6 m=262144 d=0.5/d=0 NBX,1.424,1.239,1.584,ratio,ratio of medians; CI from independent bootstraps

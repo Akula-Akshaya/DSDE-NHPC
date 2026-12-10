@@ -1,0 +1,56 @@
+#!/bin/bash
+# Cluster correctness matrix + workload-generator audit.
+# Runs entirely inside one PBS job on the allocated cores. No login-node MPI runs.
+# Status: prepared, NOT submitted (scheduler hold on this account; see docs/research_progress.md).
+#PBS -N dsde_matrix
+#PBS -l select=1:ncpus=8:mpiprocs=8
+#PBS -l place=excl
+#PBS -l walltime=00:30:00
+#PBS -j oe
+
+cd "$HOME/BT2024215/DSDE_Project" || exit 1
+OUT="$HOME/BT2024215/DSDE_Project/results/validation/${PBS_JOBID}"
+mkdir -p "$OUT"
+echo "job=${PBS_JOBID} host=$(hostname) user=$(whoami) date=$(date -Is)"
+echo "nodefile:"; cat "$PBS_NODEFILE"
+echo "mpicc: $(which mpicc)"; mpicc -v 2>&1 | head -1
+
+# Build on the compute node
+cd src && make clean >/dev/null 2>&1; make > "$OUT/build.log" 2>&1
+echo "build_rc=$?"
+cd "$HOME/BT2024215/DSDE_Project" || exit 1
+cp src/benchmark "$OUT/benchmark.bin"
+
+# Workload-generator audit (single process, no MPI_Init)
+mpicc -std=gnu99 -O2 -Wall -Wextra -Isrc -o "$OUT/gen_audit" tests/gen_audit.c -lm || exit 1
+"$OUT/gen_audit" > "$OUT/gen_audit.csv" 2> "$OUT/gen_audit.err"
+echo "gen_audit_rc=$? $(cat "$OUT/gen_audit.err")"
+
+# Correctness matrix: P in {2,3,4,5,8}, k in {1,2,P-1}, d in {0,1.5,3}, m in {1,64,4096}
+SUMMARY="$OUT/summary.txt"; : > "$SUMMARY"
+pass=0; fail=0; total=0
+for P in 2 3 4 5 8; do
+  # k must satisfy 1 <= k <= P-1 (the benchmark no longer clamps): drop out-of-range and duplicate values
+  for k in $(echo 1 2 $((P-1)) | tr ' ' '\n' | awk -v m=$((P-1)) '$1>=1 && $1<=m' | sort -un); do
+    for d in 0 1.5 3.0; do
+      for m in 1 64 4096; do
+        total=$((total+1))
+        tag="P${P}_k${k}_d${d}_m${m}"
+        mpirun -f "$PBS_NODEFILE" -np "$P" "$OUT/benchmark.bin" \
+               -k "$k" -m "$m" -d "$d" -r 2 -w 1 -v \
+               > "$OUT/$tag.csv" 2> "$OUT/$tag.err"
+        rc=$?
+        ok=$(grep -c "Validation OK" "$OUT/$tag.err")
+        bad=$(grep -c -E "VALIDATION (FAILED|ERROR)" "$OUT/$tag.err")
+        if [ $rc -eq 0 ] && [ "$bad" -eq 0 ] && [ "$ok" -eq 8 ]; then
+          pass=$((pass+1)); status=PASS
+        else
+          fail=$((fail+1)); status=FAIL
+        fi
+        echo "$status $tag rc=$rc ok=$ok bad=$bad" >> "$SUMMARY"
+      done
+    done
+  done
+done
+echo "matrix total=$total pass=$pass fail=$fail" | tee -a "$SUMMARY"
+echo "output_dir=$OUT"

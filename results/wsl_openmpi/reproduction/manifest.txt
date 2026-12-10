@@ -1,0 +1,10 @@
+binary_md5 4e810d56537a488ea49cf482b492d7dc
+gate P8_k6_m512_d0.0 rc=0 ok=4 bad=0
+gate P16_k6_m512_d0.0 rc=0 ok=4 bad=0
+gate P32_k6_m512_d0.0 rc=0 ok=4 bad=0
+gate P64_k6_m512_d0.0 rc=0 ok=4 bad=0
+timed repro_P8_k6_m512_d0.0 rc=0 rows=4000 (expect 4000) wall_s=1
+timed repro_P16_k6_m512_d0.0 rc=0 rows=4000 (expect 4000) wall_s=2
+timed repro_P32_k6_m512_d0.0 rc=0 rows=4000 (expect 4000) wall_s=6
+timed repro_P64_k6_m512_d0.0 rc=0 rows=4000 (expect 4000) wall_s=44
+reproduction_complete 1

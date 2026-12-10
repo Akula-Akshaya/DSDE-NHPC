@@ -1,0 +1,23 @@
+design_check rc=0
+P,k,d,cv_out,kmax_out,kmax_in,sum_ok,saturated
+32,2,0.00,0.0000,2,6,1,0
+32,2,0.50,0.7181,8,5,1,0
+32,2,1.00,1.4577,16,5,1,0
+gate ext_P32_k2_m64_d0.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=8
+gate ext_P32_k2_m64_d0.5 rc=0 ok=4 bad=0
+timed ext_P32_k2_m64_d0.5 rc=0 rows=800 (expect 800) wall_s=16
+gate ext_P32_k2_m64_d1.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m64_d1.0 rc=0 rows=800 (expect 800) wall_s=5
+gate ext_P32_k2_m4096_d0.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=10
+gate ext_P32_k2_m4096_d0.5 rc=0 ok=4 bad=0
+timed ext_P32_k2_m4096_d0.5 rc=0 rows=800 (expect 800) wall_s=7
+gate ext_P32_k2_m4096_d1.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m4096_d1.0 rc=0 rows=800 (expect 800) wall_s=3
+gate ext_P32_k2_m262144_d0.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=11
+gate ext_P32_k2_m262144_d0.5 rc=0 ok=4 bad=0
+timed ext_P32_k2_m262144_d0.5 rc=0 rows=800 (expect 800) wall_s=11
+gate ext_P32_k2_m262144_d1.0 rc=0 ok=4 bad=0
+timed ext_P32_k2_m262144_d1.0 rc=0 rows=800 (expect 800) wall_s=31

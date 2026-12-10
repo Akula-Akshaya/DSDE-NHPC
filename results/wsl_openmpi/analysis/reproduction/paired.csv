@@ -1,0 +1,13 @@
+sweep,P,k,msg_size,d,comparison,n,median_diff_us,diff_ci95_lo_us,diff_ci95_hi_us,ci_excludes_zero
+reproduction,8,6,512,0.0,PCX-NBX,1000,-6.152,-6.559,-5.840,1
+reproduction,8,6,512,0.0,PEX-NBX,1000,-7.910,-8.493,-7.545,1
+reproduction,8,6,512,0.0,RSX-NBX,1000,23.007,21.238,25.401,1
+reproduction,16,6,512,0.0,PCX-NBX,1000,-13.906,-14.868,-12.575,1
+reproduction,16,6,512,0.0,PEX-NBX,1000,-7.494,-8.980,-5.789,1
+reproduction,16,6,512,0.0,RSX-NBX,1000,50.510,47.291,51.654,1
+reproduction,32,6,512,0.0,PCX-NBX,1000,-51.588,-61.450,-40.946,1
+reproduction,32,6,512,0.0,PEX-NBX,1000,-46.761,-53.893,-38.503,1
+reproduction,32,6,512,0.0,RSX-NBX,1000,194.397,182.828,204.722,1
+reproduction,64,6,512,0.0,PCX-NBX,1000,-240.539,-307.171,-189.998,1
+reproduction,64,6,512,0.0,PEX-NBX,1000,-234.536,-296.537,-179.312,1
+reproduction,64,6,512,0.0,RSX-NBX,1000,757.713,679.789,835.453,1

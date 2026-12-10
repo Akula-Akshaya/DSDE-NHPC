@@ -1,0 +1,19 @@
+configuration,fastest_b1_b2_b3,max_shift_pct,decision
+P32 k=2 m=64 d=0.0,PCX/PCX/PCX,12.07,inconclusive: PCX separated in all blocks but session-dependent (shift 12.1%)
+P32 k=2 m=64 d=0.5,PCX/PCX/PCX,35.56,inconclusive: not separated from all others in every block (both-direction rule)
+P32 k=2 m=64 d=1.0,PCX/PCX/PCX,40.22,inconclusive: PCX separated in all blocks but session-dependent (shift 40.2%)
+P32 k=2 m=4096 d=0.0,PEX/NBX/PCX,31.06,inconclusive: fastest differs
+P32 k=2 m=4096 d=0.5,PCX/PCX/PCX,37.51,inconclusive: not separated from all others in every block (both-direction rule)
+P32 k=2 m=4096 d=1.0,PCX/PCX/PCX,26.58,inconclusive: not separated from all others in every block (both-direction rule)
+P32 k=2 m=262144 d=0.0,PCX/PEX/PEX,26.14,inconclusive: fastest differs
+P32 k=2 m=262144 d=0.5,PEX/PCX/PCX,59.23,inconclusive: fastest differs
+P32 k=2 m=262144 d=1.0,PCX/NBX/NBX,44.99,inconclusive: fastest differs
+P32 k=6 m=64 d=0.0,PCX/PCX/PCX,13.65,inconclusive: not separated from all others in every block (both-direction rule)
+P32 k=6 m=64 d=0.5,PCX/PCX/PCX,14.96,inconclusive: PCX separated in all blocks but session-dependent (shift 15.0%)
+P32 k=6 m=4096 d=0.0,PEX/PCX/PCX,12.88,inconclusive: fastest differs
+P32 k=6 m=4096 d=0.5,PCX/PCX/PEX,17.53,inconclusive: fastest differs
+P32 k=6 m=262144 d=0.0,PEX/PEX/PEX,16.06,inconclusive: not separated from all others in every block (both-direction rule)
+P32 k=6 m=262144 d=0.5,PCX/PEX/NBX,30.47,inconclusive: fastest differs
+P32 k=12 m=64 d=0.0,PCX/PCX/PCX,21.50,inconclusive: PCX separated in all blocks but session-dependent (shift 21.5%)
+P32 k=12 m=4096 d=0.0,PCX/PCX/PEX,24.74,inconclusive: fastest differs
+P32 k=12 m=262144 d=0.0,PCX/PCX/PEX,21.20,inconclusive: fastest differs

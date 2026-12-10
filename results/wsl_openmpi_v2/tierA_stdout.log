@@ -1,0 +1,5 @@
+2026-12-10T18:44:37+05:30 == Tier A timed sweep: blocks=1 2 3 rounds=2000 warmups=10 seed=12345
+2026-12-10T18:45:32+05:30 block 1 done
+2026-12-10T18:46:32+05:30 block 2 done
+2026-12-10T18:47:27+05:30 block 3 done
+2026-12-10T18:47:27+05:30 Tier A wall time: 170 s

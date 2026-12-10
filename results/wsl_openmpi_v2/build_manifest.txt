@@ -1,0 +1,18 @@
+machine: 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz
+logical_cpus: 8
+physical_cores_from_lscpu: 4
+wsl_mem_total_mb: 15870
+os: Ubuntu 22.04.5 LTS
+gcc: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+mpi: mpirun (Open MPI) 4.1.2
+compiler_warnings: 0
+binary_md5: 67242625abe7af9549143977b2aa0b2f
+design_dump_md5: c0401c47fe9ac9202a09f8f48c95313e
+source_mtimes:
+  2026-12-10T03:24:17 /mnt/c/college/sem5/nhpc/nhpc_project/src/benchmark.c
+  2026-12-10T03:23:44 /mnt/c/college/sem5/nhpc/nhpc_project/src/common.h
+  2026-12-10T03:24:08 /mnt/c/college/sem5/nhpc/nhpc_project/src/nbx.c
+  2026-12-10T03:23:56 /mnt/c/college/sem5/nhpc/nhpc_project/src/pcx.c
+  2026-12-10T03:23:51 /mnt/c/college/sem5/nhpc/nhpc_project/src/pex.c
+  2026-12-10T03:24:02 /mnt/c/college/sem5/nhpc/nhpc_project/src/rsx.c
+build_note: binary built in /tmp/dsde_v2/src; earlier v1 binary was built in another path, so hashes differ only by -g debug paths

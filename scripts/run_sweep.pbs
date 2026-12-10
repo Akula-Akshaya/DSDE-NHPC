@@ -1,0 +1,43 @@
+#!/bin/bash
+# run_sweep.pbs -- PBS job script for a single DSDE benchmark configuration
+#
+# IMPORTANT: Verify nodes, ppn, queue, and Intel MPI setup on the cluster
+# before submitting. Do NOT submit without explicit user approval.
+#
+# Usage (after verifying cluster node/ppn limits):
+#   qsub -l nodes=<N>:ppn=<PPN> -v NP=<P>,K=<k>,M=<m>,D=<d>,REPS=<r> run_sweep.pbs
+#
+#PBS -N dsde_bench
+#PBS -l nodes=1:ppn=4
+#PBS -l walltime=00:20:00
+#PBS -j oe
+
+set -euo pipefail
+
+PROJECT="/home/student4/BT2024215/DSDE_Project"
+RESULTS="$PROJECT/results/raw"
+mkdir -p "$RESULTS"
+
+NP="${NP:-4}"
+K="${K:-4}"
+M="${M:-64}"
+D="${D:-0.0}"
+REPS="${REPS:-10}"
+WARMUPS="${WARMUPS:-1}"
+MPIVARS="${MPIVARS:-/opt/intel/impi/2018.2.199/bin64/mpivars.sh}"
+
+if [ -f "$MPIVARS" ]; then
+    # shellcheck disable=SC1090
+    source "$MPIVARS" intel64
+else
+    echo "ERROR: Intel MPI setup script not found at $MPIVARS" >&2
+    exit 1
+fi
+
+cd "$PROJECT/src"
+OUTFILE="$RESULTS/out_${NP}p_k${K}_m${M}_d${D}.csv"
+
+mpirun -n "$NP" ./benchmark -k "$K" -m "$M" -d "$D" -r "$REPS" -w "$WARMUPS" -s 42 \
+    > "$OUTFILE"
+
+echo "Job done: NP=$NP K=$K M=$M D=$D REPS=$REPS -> $OUTFILE" >&2

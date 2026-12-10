@@ -1,0 +1,51 @@
+# Compiled C / MPI objects and executables
+*.o
+*.obj
+*.a
+*.so
+*.exe
+*.out
+*.dSYM/
+src/benchmark
+tests/design_check
+tests/design_dump
+tests/gen_audit
+results/**/design_check
+results/**/gen_audit
+results/**/benchmark
+results/**/benchmark.bin
+results/**/design_dump.bin
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Temporary and scratch files
+*.tmp
+*.temp
+*~
+scratch/
+tmp/
+nohup.out
+
+# Secrets and credentials (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*
+id_rsa*
+.claude/settings.local.json

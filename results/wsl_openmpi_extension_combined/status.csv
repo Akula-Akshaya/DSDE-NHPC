@@ -1,0 +1,28 @@
+k,msg_size,d,status,note
+2,64,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+2,64,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+2,64,1.0,complete,"800 rows, 4 protocols x 200 rounds"
+2,4096,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+2,4096,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+2,4096,1.0,complete,"800 rows, 4 protocols x 200 rounds"
+2,262144,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+2,262144,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+2,262144,1.0,complete,"800 rows, 4 protocols x 200 rounds"
+6,64,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+6,64,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+6,64,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+6,4096,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+6,4096,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+6,4096,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+6,262144,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+6,262144,0.5,complete,"800 rows, 4 protocols x 200 rounds"
+6,262144,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,64,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+12,64,0.5,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,64,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,4096,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+12,4096,0.5,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,4096,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,262144,0.0,complete,"800 rows, 4 protocols x 200 rounds"
+12,262144,0.5,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)
+12,262144,1.0,infeasible,degree cap saturates (top rank at P-1=31 in all 200 rounds)

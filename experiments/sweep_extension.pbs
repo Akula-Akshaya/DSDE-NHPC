@@ -1,0 +1,109 @@
+#!/bin/bash
+# Part 2 -- extension sweep: out-degree skew x message size, all four protocols.
+# Status: PREPARED, NOT SUBMITTED. Submit only after explicit user approval.
+#
+# Dependency (strict): this job runs the EXACT binary produced and validated by a
+# completed reproduction sweep. Submit with the reproduction job ID:
+#     qsub -v REPRO_JOBID=<reproduction_jobid> -W depend=afterok:<reproduction_jobid> experiments/sweep_extension.pbs
+# The job refuses to run (exit 5) unless results/reproduction/<REPRO_JOBID>/manifest.txt
+# contains "reproduction_complete 1" and the binary's MD5 matches "binary_md5".
+#
+# Design (docs/research/reproduction_and_extension_design.md, section 4):
+#   P = 32 (two 16-core nodes, exclusive), k = 2 (mean out-degree).
+#   Skew d: uniform 0.0, moderate 0.5, high 1.0.
+#   Message size m: small 64 B, medium 4096 B, large 262144 B.
+#   Full 3 x 3 grid, 200 timed rounds, 5 warm-ups, all four protocols interleaved
+#   on the same neighbour list in every round.
+#
+# Guard 1: design_check must pass (no skewed level saturates at P-1).
+# Guard 2: each configuration is gated by one -v run before its timing runs.
+#PBS -N dsde_ext
+#PBS -l select=2:ncpus=16:mpiprocs=16
+#PBS -l place=scatter:excl
+#PBS -l walltime=01:30:00
+#PBS -j oe
+
+PROJ="$HOME/BT2024215/DSDE_Project"
+cd "$PROJ" || exit 1
+
+blocked() {
+  mkdir -p "$PROJ/results"
+  echo "EXTENSION BLOCKED: $1" > "$PROJ/results/extension_blocked_${PBS_JOBID}.txt"
+  echo "EXTENSION BLOCKED: $1"
+  exit 5
+}
+
+# --- Guard 0: reproduction must be complete and its binary must match -----------
+[ -n "${REPRO_JOBID:-}" ] || blocked "REPRO_JOBID not set (qsub -v REPRO_JOBID=<id>)"
+RDIR="$PROJ/results/reproduction/$REPRO_JOBID"
+RMAN="$RDIR/manifest.txt"
+[ -f "$RMAN" ] || blocked "no reproduction manifest at $RMAN"
+grep -q '^reproduction_complete 1$' "$RMAN" || blocked "reproduction $REPRO_JOBID is not complete (no 'reproduction_complete 1')"
+grep -q 'GATE FAILED' "$RMAN" && blocked "reproduction $REPRO_JOBID has a failed gate"
+EXPECTED_MD5=$(awk '$1=="binary_md5"{print $2}' "$RMAN")
+[ -n "$EXPECTED_MD5" ] || blocked "reproduction manifest has no binary_md5 line"
+BIN="$RDIR/benchmark.bin"
+[ -f "$BIN" ] || blocked "reproduction binary missing: $BIN"
+ACTUAL_MD5=$(md5sum "$BIN" | cut -d' ' -f1)
+[ "$ACTUAL_MD5" = "$EXPECTED_MD5" ] || blocked "binary checksum mismatch: expected $EXPECTED_MD5, found $ACTUAL_MD5"
+
+OUT="$PROJ/results/extension/${PBS_JOBID}"
+mkdir -p "$OUT/raw" "$OUT/gate"
+MANIFEST="$OUT/manifest.txt"
+cp "$BIN" "$OUT/benchmark.bin"
+
+{
+  echo "job=${PBS_JOBID} host=$(hostname) user=$(whoami) date=$(date -Is)"
+  echo "reproduction_job $REPRO_JOBID"
+  echo "binary_md5 $ACTUAL_MD5 (verified against reproduction manifest)"
+  echo "nodefile:"; cat "$PBS_NODEFILE"
+  echo "mpicc: $(which mpicc)"; mpicc -v 2>&1 | head -1
+} > "$OUT/env.txt"
+
+# The binary is the reproduction's (not rebuilt here)
+BIN="$OUT/benchmark.bin"
+
+P=32
+K=2
+DS="0.0 0.5 1.0"
+MS="64 4096 262144"
+
+# Guard 1: workload design check on the cluster (fails if a skew level saturates)
+mpicc -std=gnu99 -O2 -Wall -Wextra -Isrc -o "$OUT/design_check" tests/design_check.c -lm || exit 2
+"$OUT/design_check" "$P" "$K" $DS > "$OUT/design_check.csv" 2> "$OUT/design_check.err"
+dc_rc=$?
+echo "design_check rc=$dc_rc" >> "$MANIFEST"
+cat "$OUT/design_check.csv" >> "$MANIFEST"
+if [ $dc_rc -ne 0 ]; then
+  echo "DESIGN CHECK FAILED -- no MPI runs made" >> "$MANIFEST"
+  exit 3
+fi
+
+# Guard 2 + timed runs, one configuration at a time
+for m in $MS; do
+  for d in $DS; do
+    tag="ext_P${P}_k${K}_m${m}_d${d}"
+
+    # Gate: correctness for this (m, d), 4 protocols x 1 rep, -v
+    mpirun -f "$PBS_NODEFILE" -np "$P" "$BIN" -k "$K" -m "$m" -d "$d" -r 1 -w 0 -v \
+           > "$OUT/gate/$tag.csv" 2> "$OUT/gate/$tag.err"
+    rc=$?
+    ok=$(grep -c "Validation OK" "$OUT/gate/$tag.err")
+    bad=$(grep -c -E "VALIDATION (FAILED|ERROR)" "$OUT/gate/$tag.err")
+    echo "gate $tag rc=$rc ok=$ok bad=$bad" >> "$MANIFEST"
+    if [ $rc -ne 0 ] || [ "$bad" -ne 0 ] || [ "$ok" -ne 4 ]; then
+      echo "GATE FAILED for $tag -- stopping before further timing runs" >> "$MANIFEST"
+      exit 4
+    fi
+
+    # Timed runs (no -v): one CSV per configuration
+    mpirun -f "$PBS_NODEFILE" -np "$P" "$BIN" -k "$K" -m "$m" -d "$d" -r 200 -w 5 \
+           > "$OUT/raw/$tag.csv" 2> "$OUT/raw/$tag.err"
+    rc=$?
+    rows=$(($(wc -l < "$OUT/raw/$tag.csv") - 1))
+    echo "timed $tag rc=$rc rows=$rows (expect 800)" >> "$MANIFEST"
+  done
+done
+
+echo "output_dir=$OUT" >> "$MANIFEST"
+echo "done: $OUT"

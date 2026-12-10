@@ -1,0 +1,5 @@
+machine WSL2 Ubuntu-22.04, 8 logical cores, 15 GB RAM
+mpi mpirun (Open MPI) 4.1.2
+binary_md5 4e810d56537a488ea49cf482b492d7dc
+source_md5 54a6572f3ef8d0fb0c3cf0cba090bd40
+build_date 2026-12-10T03:51:29+05:30

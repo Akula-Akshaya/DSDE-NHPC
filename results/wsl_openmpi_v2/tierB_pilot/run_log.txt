@@ -1,0 +1,3 @@
+block1 rc=0 rows=8000 wall_s=15
+block2 rc=0 rows=8000 wall_s=13
+block3 rc=0 rows=8000 wall_s=4

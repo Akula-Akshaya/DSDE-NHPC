@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dynamic Sparse Data Exchange on MPI: Reproducing PEX, PCX, RSX and NBX and a Workload-Aware Extension</title>
+<style>
+  @page { size: A4; margin: 1.4cm 1.3cm 1.3cm 1.3cm; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 8pt; line-height: 1.14; color: #000; }
+  .page { column-count: 2; column-gap: 0.45cm; column-rule: 0.5pt solid #555; column-fill: auto; text-align: justify; }
+  .span { column-span: all; }
+  .title { text-align: center; margin-bottom: 0.12cm; }
+  .title h1 { font-size: 12pt; margin: 0 0 0.08cm 0; line-height: 1.15; }
+  .title .auth { font-size: 8.5pt; margin: 0; }
+  .note { font-size: 7.2pt; border: 0.5pt solid #777; padding: 0.08cm 0.16cm; margin: 0.1cm 0 0.12cm 0; text-align: left; }
+  h2 { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; margin: 0.16cm 0 0.07cm 0; break-after: avoid; }
+  h3 { font-size: 8.3pt; font-weight: bold; font-style: italic; margin: 0.1cm 0 0.04cm 0; break-after: avoid; }
+  p { margin: 0 0 0.09cm 0; }
+  .abs { font-size: 7.9pt; }
+  figure { margin: 0.06cm 0 0.16cm 0; }
+  figure img { break-inside: avoid; }
+  figure img { width: 92%; display: block; margin: 0 auto; }
+  figure.span img { width: 92%; }
+  figcaption { font-size: 7pt; line-height: 1.13; text-align: justify; margin-top: 0.05cm; }
+  table { border-collapse: collapse; width: 100%; font-size: 6.6pt; margin: 0.05cm 0 0.06cm 0; }
+  th, td { padding: 0 2px; text-align: right; border-top: 0.4pt solid #000; border-bottom: 0.4pt solid #000; line-height: 1.05; }
+  th { font-weight: bold; }
+  td:first-child, th:first-child { text-align: left; }
+  td.c, th.c { text-align: center; }
+  table.t4 td:last-child, table.t4 th:last-child { text-align: left; }
+  table.keep { break-inside: avoid; }
+  caption { font-size: 7pt; text-align: left; margin-bottom: 0.05cm; caption-side: top; line-height: 1.13; }
+  .ref { font-size: 6.8pt; line-height: 1.1; text-align: left; }
+  .ref p { margin: 0 0 0.02cm 0; padding-left: 0.4cm; text-indent: -0.4cm; }
+  sub, sup { font-size: 70%; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="title span">
+  <h1>Dynamic Sparse Data Exchange on MPI: Reproducing PEX, PCX, RSX and NBX and a Workload-Aware Extension</h1>
+  <p class="auth">Author names withheld &mdash; IIIT Bangalore &middot; Email: </p>
+  <div class="note"><b>Measurement environment.</b> One laptop (Intel i5-1135G7, 4 cores, 8 threads); WSL2 Ubuntu 22.04; Open MPI 4.1.2 (gcc 11.4.0), shared-memory transport. Runs with P&gt;4 are <b>oversubscribed</b>. No multi-node runs; the original large-scale NBX result is <b>not reproduced</b>.</div>
+</div>
+
+<h2>Abstract</h2>
+<p class="abs">In dynamic sparse data exchange (DSDE), processes send messages to partners they cannot identify in advance. Hoefler, Siebert and Lumsdaine [1] compare four MPI protocols (PEX, PCX, RSX, NBX) and report that NBX scales best at large process counts on distributed systems. We reimplement the four protocols and measure them on one WSL2 laptop. <i>Reproduction:</i> P=8, 16, 32, 64 with k=6 and 512-byte messages, one block. <i>Extension:</i> P=32 with mean out-degree k&isin;{2,6,12}, out-degree skew d&isin;{0,0.5,1.0} and message size m&isin;{64 B, 4 KiB, 256 KiB}. Eighteen of 27 configurations are feasible and were measured in three blocks. All protocols receive the same workload within each round, and all runs pass correctness gates. PEX and PCX are the two fastest protocols at every reproduction point, and NBX is third. RSX is slowest in 8 of 9 d=0 extension configurations. Across three blocks, PCX had the lowest median in every block for each of six 64-byte configurations. Between-block variation, however, exceeded within-block confidence intervals, and no configuration met our three-block criteria for a preferred protocol. We therefore report an observed, setup-dependent PCX preference for small messages on this machine, not a general protocol-selection rule. These single-machine results do not test the original scaling claim.</p>
+
+<h2>I. Introduction</h2>
+<p>Irregular applications exchange small messages with partners discovered at run time, a pattern that dense collectives handle poorly. Hoefler et al. [1] propose four protocols: PEX (<code>MPI_Alltoall</code> for counts), PCX (<code>MPI_Reduce_scatter</code>), RSX (one-sided accumulates between fences) and NBX (synchronous sends, probing and a nonblocking barrier). They attribute NBX's advantage to logarithmic time and constant space per process, and report speedups on BlueGene/P and Cray XT systems. <i>Findings attributed to [1] are the original paper's; all other numbers here are our observations.</i></p>
+<p>We ask three questions that one machine can partly answer. <b>RQ1</b>: do the four protocols reproduce the original comparison at P=8&ndash;64? <b>RQ2</b>: how do density, out-degree skew and message size change their ranking at P=32? <b>RQ3</b>: are the observed rankings stable across independent measurement blocks, and do they support a protocol-selection rule? Our contributions are (i) an audited implementation and measurement pipeline, (ii) a workload-aware extension that reports which configurations could and could not be measured, and (iii) a three-block repeatability analysis with a protocol-selection test that is reported only where the evidence supports it.</p>
+
+<h2>II. Design</h2>
+<h3>(a) DSDE problem and protocols</h3>
+<p>Each process must send to its out-neighbours without knowing its in-neighbours. PEX exchanges per-destination counts with <code>MPI_Alltoall</code>. PCX obtains the in-degree with <code>MPI_Reduce_scatter</code>. RSX increments remote counters with <code>MPI_Accumulate</code> between two <code>MPI_Win_fence</code> calls. NBX posts <code>MPI_Issend</code> to each destination, probes with <code>MPI_Iprobe</code> and enters <code>MPI_Ibarrier</code> once its sends complete; its termination relies on the guarantee that a synchronous send completes only after the matching receive has started [1].</p>
+<h3>(b) Workload-aware extension</h3>
+<p>The mean out-degree k is the number of messages per process. The skew d weights process i by (i+1)<sup>&minus;d</sup>, rounds the resulting degrees and corrects them to a total of P&middot;k with 1 &le; deg<sub>i</sub> &le; P&minus;1. Skew acts on senders, and the in-degree follows from the destinations. The message size m is fixed per run. At d&gt;0 the top-ranked process's degree grows with k and d and can reach the cap P&minus;1, which makes nine configurations infeasible (III-a).</p>
+<h3>(c) Implementation and validation</h3>
+<p>The code is C with MPI-3.1 calls [2], built with <code>-std=gnu99 -O2 -Wall -Wextra</code> and run under Open MPI 4.1.2 [3].Each repetition generates one neighbour list, and all four protocols use it in a protocol order rotated by the repetition index. Receive buffers are preallocated outside timing, and out-of-range degrees are errors rather than clamped. Correctness was checked by a validation matrix (108 runs, all passing), a generator audit (186 configurations, no errors) and a per-run gate (-v) that verifies every payload, source uniqueness and global send/receive counts. All extension runs in all three blocks passed the gate.</p>
+
+<h2>III. Evaluation</h2>
+<h3>(a) Setup and statistics</h3>
+<p>Reproduction: P&isin;{8,16,32,64}, k=6, m=512 B, 1000 timed rounds and 5 warm-ups per protocol. Extension: P=32, 200 timed rounds per protocol, in three blocks. Blocks 2 and 3 used 5 warm-ups, seed 12345 and the same archived binary (MD5 4e81&hellip;, recorded in both manifests). Block 1 is the earlier run: its 200 rounds per protocol are confirmed from the raw files, but its seed and warm-up count are not recorded, so they cannot be confirmed. Each round starts with a barrier; its time is the maximum over ranks of <code>MPI_Wtime</code> intervals. We report medians and 95% percentile bootstrap intervals of the median (2000 resamples, seed 1) [4]; paired differences use the same round index. <b>Within-block intervals reflect sampling uncertainty within one block only.</b> Between-block variation is reported separately (III-f). Reproduction median intervals recomputed with NumPy differ from the earlier values by under 1 &micro;s. Paired intervals use one bootstrap, with differences taken as the first-listed protocol minus the second; the earlier paired file differs by up to about 3 &micro;s at the bounds.</p>
+<p><b>Extension grid.</b> Eighteen configurations are measured: all nine for k=2, d&isin;{0,0.5,1.0}; and for k=6 d&isin;{0,0.5}, and k=12 d=0, each at three sizes. Nine configurations (k=6 d=1.0; k=12 d=0.5 and d=1.0; three sizes each) are recorded as infeasible: the generator's degree cap saturates, so the intended skew is not produced. Per-round counts were not stored, these configurations were not measured, and the generator was not changed.</p>
+
+<h3>(b) Reproduction (RQ1)</h3>
+<p>Table&nbsp;I and Fig.&nbsp;1 show the medians. At every P, PEX and PCX are the two fastest protocols, NBX is third and RSX is slowest. From P=8 to P=64 all four protocols grow 21&ndash;26&times;. In the paired analysis, PCX&minus;NBX is negative and RSX&minus;NBX is positive, with 95% intervals excluding zero at every P (P=64: &minus;240.5 &micro;s [&minus;307.3, &minus;190.0] and +757.7 &micro;s [676.5, 835.5]). <b>Comparison with [1]:</b> the original paper finds NBX fastest at large scale. Our data does not: NBX is third at every P&le;64. The original claim concerns thousands of distributed processes, which one oversubscribed machine cannot test.</p>
+
+<figure>
+  <img src="figures_v5/fig1_reproduction_v5.png" alt="Reproduction median time versus P">
+  <figcaption><b>Fig. 1.</b> Reproduction: median time per round vs. P (k=6, 512 B, d=0, 1000 rounds). Bars: 95% bootstrap CIs of the median. All points oversubscribed.</figcaption>
+</figure>
+
+<table class="span">
+  <caption><b>Table I.</b> Reproduction medians, &micro;s per round, with 95% CI (k=6, 512 B, d=0, 1000 rounds; oversubscribed).</caption>
+  <tr><th>P</th><th>PEX</th><th>PCX</th><th>RSX</th><th>NBX</th></tr>
+  <tr><td>8</td><td>61.1 [55.3, 67.2]</td><td>64.8 [61.5, 69.4]</td><td>114.6 [111.9, 117.4]</td><td>84.7 [80.3, 87.1]</td></tr>
+  <tr><td>16</td><td>131.7 [130.5, 133.1]</td><td>124.4 [122.6, 125.8]</td><td>186.8 [184.5, 188.8]</td><td>138.6 [136.8, 140.7]</td></tr>
+  <tr><td>32</td><td>403.0 [395.3, 409.6]</td><td>397.2 [390.1, 403.8]</td><td>636.9 [627.2, 645.4]</td><td>445.6 [440.5, 452.7]</td></tr>
+  <tr><td>64</td><td>1594.7 [1543.6, 1631.6]</td><td>1499.0 [1466.5, 1544.5]</td><td>2508.0 [2426.9, 2641.2]</td><td>1808.7 [1774.4, 1863.5]</td></tr>
+</table>
+
+<h3>(c) Communication density (RQ2)</h3>
+<p>Table&nbsp;II and Fig.&nbsp;2(a) show time rising with k at every size (block 1). At 256 KiB, PEX and PCX rise 2.4&ndash;2.6&times; from k=2 to k=6 and 1.85&ndash;1.94&times; from k=6 to k=12. At 64 B, PCX is the fastest protocol at every k, and NBX is 1.1&ndash;1.4&times; slower than PCX. RSX is the slowest protocol in eight of the nine d=0 configurations; the exception is 256 KiB at k=6, where NBX is slowest. At 256 KiB, NBX is 13% slower than PCX at k=2 and k=6, and 5% slower at k=12.</p>
+
+<table class="keep">
+  <caption><b>Table II.</b> Extension medians, &micro;s per round, at d=0 (P=32, 200 rounds, block 1). Medians only; intervals are not shown in this table.</caption>
+  <tr><th>k</th><th>m</th><th>PEX</th><th>PCX</th><th>RSX</th><th>NBX</th></tr>
+  <tr><td>2</td><td>64 B</td><td>354.1</td><td>350.8</td><td>492.1</td><td>401.4</td></tr>
+  <tr><td>2</td><td>4 KiB</td><td>604.3</td><td>610.0</td><td>857.0</td><td>626.5</td></tr>
+  <tr><td>2</td><td>256 KiB</td><td>4423.1</td><td>4404.3</td><td>5283.7</td><td>4980.0</td></tr>
+  <tr><td>6</td><td>64 B</td><td>516.8</td><td>480.4</td><td>808.0</td><td>581.4</td></tr>
+  <tr><td>6</td><td>4 KiB</td><td>633.3</td><td>656.3</td><td>927.2</td><td>747.2</td></tr>
+  <tr><td>6</td><td>256 KiB</td><td>10846.2</td><td>11372.3</td><td>12049.8</td><td>12823.7</td></tr>
+  <tr><td>12</td><td>64 B</td><td>533.2</td><td>485.9</td><td>986.6</td><td>701.8</td></tr>
+  <tr><td>12</td><td>4 KiB</td><td>924.9</td><td>866.8</td><td>1499.8</td><td>1130.8</td></tr>
+  <tr><td>12</td><td>256 KiB</td><td>21096.0</td><td>21077.9</td><td>22645.2</td><td>22184.2</td></tr>
+</table>
+
+<h3>(d) Out-degree skew (RQ2)</h3>
+<p>Fig.&nbsp;2(b) shows the ratio of the d&gt;0 median to the d=0 median (block 1). At 64 B, skew raises every protocol's time at k=2: the ratio is 1.5&ndash;1.7 at d=0.5 and 1.4&ndash;2.0 at d=1.0, with RSX most sensitive. At k=6 the 64 B ratio is 0.9&ndash;1.05 at d=0.5, so skew has no clear effect. At 4 KiB the ratios lie between 0.92 and 1.16, and all intervals include 1 except RSX at k=2, d=1.0 (ratio 1.16, interval 1.01&ndash;1.30). At 256 KiB the ratio is 1.4&ndash;1.7 at d=0.5 for k=2 and k=6, and 3.4&ndash;3.8 at d=1.0 for k=2. Skew therefore does not affect the protocols uniformly; its effect depends on message size and density.</p>
+
+<figure class="span">
+  <img src="figures_v5/fig2_extension_v5.png" alt="Extension: density and skew">
+  <figcaption><b>Fig. 2.</b> Extension (P=32, block 1, 200 rounds per protocol). (a) Median vs. k at d=0; line style = message size. (b) Median ratio d&gt;0 / d=0 (bars: k=2 d=0.5, k=2 d=1.0, k=6 d=0.5; order PEX, PCX, RSX, NBX; 95% bootstrap CIs). Nine infeasible configurations absent.</figcaption>
+</figure>
+
+<h3>(e) Message size (RQ2)</h3>
+<p>Message size changes the gaps between protocols more than their order. In block 1, NBX is slower than PCX by 1.1&ndash;1.4&times; at 64 B, 1.03&ndash;1.30&times; at 4 KiB and 5&ndash;13% at 256 KiB; at 256 KiB the four protocols lie within about 20% of each other. III-f tests persistence across blocks.</p>
+
+<h3>(f) Repeatability across three blocks (RQ3)</h3>
+<p>Blocks 2 and 3 repeated the 18 configurations with the same binary, 200 rounds, 5 warm-ups, seed 12345 and the same gate. All 36 repeat runs passed and produced 800 rows each. <b>Between-block variation is larger than within-block uncertainty.</b> For 58 of 72 protocol-configurations, some pair of blocks shifts the median by more than 10% (maximum 59%). For 41 of 72 the spread of the three block medians is 2&ndash;5 times the mean within-block CI half-width; 20 are below 2&times; and 11 above 5&times; (median 3.11&times;). Blocks 2 and 3 share a seed, controlling for workload generation; their differences are consistent with session-level variation. At 64 B, k=2, d=0.5, all four protocols fall by 29&ndash;36% from block 1 to block 3, which is consistent with session-level variation. The fastest protocol is the same in all three blocks for 9 of 18 configurations and changes for 9; the full order is the same for 6 of 18, all of them 64-byte configurations.</p>
+<p><b>PCX on 64-byte messages.</b> PCX has the lowest median in all 18 block-configuration cells of the six 64-byte configurations (Table&nbsp;III). Of the 54 PCX paired comparisons, 52 have 95% CIs that exclude zero in both orderings. The two exceptions are block 3 PEX at k=2, d=0.5 (PEX&minus;PCX +14.4 &micro;s, interval [&minus;4.5, +27.6]) and block 1 PEX at k=6, d=0.0 (PEX&minus;PCX +25.2 &micro;s, interval [+0.1, +51.1] in one ordering and [&minus;50.4, +0.2] in the other). This is an observed, setup-dependent preference for small messages on this machine. It is not a general rule: the margins vary by block, and outside the 64-byte configurations the fastest protocol changes between blocks in 9 of 12 configurations (Table&nbsp;IV).</p>
+<p><b>Protocol-selection test.</b> A protocol is declared preferred for a configuration only if it is the fastest in all three blocks, its paired CI excludes zero against every other protocol in all three blocks in both orderings, and no protocol median shifts by more than 10% between any two blocks. The 10% threshold is an analysis choice, not a standard. Under this test no configuration qualifies. Four 64-byte configurations (k=2, d=0.0 and d=1.0; k=6, d=0.5; k=12, d=0.0) are fastest and separated in every block but are classed session-dependent; the other 14 are inconclusive (Table&nbsp;IV).</p>
+
+<table class="span">
+  <caption><b>Table III.</b> Medians, &micro;s per round, for the six 64-byte configurations (P=32, 200 rounds per protocol). Each cell lists block 1 / block 2 / block 3. Medians only; intervals are summarised in the text and Table IV.</caption>
+  <tr><th>k</th><th>d</th><th class="c">PCX</th><th class="c">PEX</th><th class="c">NBX</th><th class="c">RSX</th></tr>
+  <tr><td>2</td><td>0.0</td><td class="c">350.8 / 369.7 / 353.6</td><td class="c">354.1 / 396.9 / 359.4</td><td class="c">401.4 / 400.4 / 396.7</td><td class="c">492.1 / 514.3 / 477.0</td></tr>
+  <tr><td>2</td><td>0.5</td><td class="c">512.1 / 420.9 / 362.4</td><td class="c">546.0 / 444.8 / 385.2</td><td class="c">646.3 / 468.2 / 416.5</td><td class="c">847.7 / 640.3 / 571.1</td></tr>
+  <tr><td>2</td><td>1.0</td><td class="c">504.9 / 353.1 / 357.5</td><td class="c">562.1 / 378.2 / 412.4</td><td class="c">729.9 / 436.3 / 443.9</td><td class="c">973.9 / 633.9 / 650.0</td></tr>
+  <tr><td>6</td><td>0.0</td><td class="c">480.4 / 488.1 / 421.5</td><td class="c">516.8 / 506.4 / 454.4</td><td class="c">581.4 / 587.6 / 536.7</td><td class="c">808.0 / 828.7 / 772.0</td></tr>
+  <tr><td>6</td><td>0.5</td><td class="c">425.2 / 488.8 / 448.2</td><td class="c">464.9 / 521.6 / 471.5</td><td class="c">583.5 / 608.4 / 576.6</td><td class="c">850.4 / 922.9 / 861.4</td></tr>
+  <tr><td>12</td><td>0.0</td><td class="c">485.9 / 585.1 / 459.3</td><td class="c">533.2 / 637.0 / 506.0</td><td class="c">701.8 / 832.4 / 705.3</td><td class="c">986.6 / 1166.4 / 1020.1</td></tr>
+</table>
+
+<table class="span t4">
+  <caption><b>Table IV.</b> Three-block classification of the 18 measured configurations (P=32). Fastest: lowest-median protocol in blocks 1/2/3. Max shift: largest median change between any two blocks. Classes follow III-f; none is preferred.</caption>
+  <tr><th>Configuration (k, m, d)</th><th class="c">Fastest b1 / b2 / b3</th><th class="c">Full order same</th><th class="c">Max shift</th><th>Classification</th></tr>
+  <tr><td>k=2, 64 B, d=0.0</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">12.1%</td><td>session-dependent (PCX)</td></tr>
+  <tr><td>k=2, 64 B, d=0.5</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">35.6%</td><td>inconclusive (one PCX comparison not separated)</td></tr>
+  <tr><td>k=2, 64 B, d=1.0</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">40.2%</td><td>session-dependent (PCX)</td></tr>
+  <tr><td>k=2, 4 KiB, d=0.0</td><td class="c">PEX / NBX / PCX</td><td class="c">no</td><td class="c">31.1%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=2, 4 KiB, d=0.5</td><td class="c">PCX / PCX / PCX</td><td class="c">no</td><td class="c">37.5%</td><td>inconclusive (not separated)</td></tr>
+  <tr><td>k=2, 4 KiB, d=1.0</td><td class="c">PCX / PCX / PCX</td><td class="c">no</td><td class="c">26.6%</td><td>inconclusive (not separated)</td></tr>
+  <tr><td>k=2, 256 KiB, d=0.0</td><td class="c">PCX / PEX / PEX</td><td class="c">no</td><td class="c">26.1%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=2, 256 KiB, d=0.5</td><td class="c">PEX / PCX / PCX</td><td class="c">no</td><td class="c">59.2%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=2, 256 KiB, d=1.0</td><td class="c">PCX / NBX / NBX</td><td class="c">no</td><td class="c">45.0%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=6, 64 B, d=0.0</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">13.6%</td><td>inconclusive (not separated in both orderings)</td></tr>
+  <tr><td>k=6, 64 B, d=0.5</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">15.0%</td><td>session-dependent (PCX)</td></tr>
+  <tr><td>k=6, 4 KiB, d=0.0</td><td class="c">PEX / PCX / PCX</td><td class="c">no</td><td class="c">12.9%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=6, 4 KiB, d=0.5</td><td class="c">PCX / PCX / PEX</td><td class="c">no</td><td class="c">17.5%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=6, 256 KiB, d=0.0</td><td class="c">PEX / PEX / PEX</td><td class="c">no</td><td class="c">16.1%</td><td>inconclusive (not separated)</td></tr>
+  <tr><td>k=6, 256 KiB, d=0.5</td><td class="c">PCX / PEX / NBX</td><td class="c">no</td><td class="c">30.5%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=12, 64 B, d=0.0</td><td class="c">PCX / PCX / PCX</td><td class="c">yes</td><td class="c">21.5%</td><td>session-dependent (PCX)</td></tr>
+  <tr><td>k=12, 4 KiB, d=0.0</td><td class="c">PCX / PCX / PEX</td><td class="c">no</td><td class="c">24.7%</td><td>inconclusive (fastest changes)</td></tr>
+  <tr><td>k=12, 256 KiB, d=0.0</td><td class="c">PCX / PCX / PEX</td><td class="c">no</td><td class="c">21.2%</td><td>inconclusive (fastest changes)</td></tr>
+</table>
+
+<h2>IV. Conclusion and Limitations</h2>
+<p>On one oversubscribed WSL2 machine, PEX and PCX are the two fastest protocols at P=8&ndash;64 with 512 B messages, and NBX is third. This does not reproduce the original NBX result; the regime tested can neither establish nor refute it. In the extension, density raises every protocol's time, RSX is usually slowest, and skew raises time at k=2 for 64 B and 256 KiB. Across three blocks, PCX is consistently fastest for six 64-byte configurations, but between-block variation exceeds within-block confidence intervals, and no configuration qualifies as a protocol-selection rule. The defensible result is an observed, setup-dependent PCX preference for small messages on this machine.</p>
+<p><b>Limitations.</b> One shared-memory WSL2 machine with P&gt;4 oversubscribed; no multi-node or network runs; one reproduction block; three extension blocks from one session-day; load logs for blocks 2&ndash;3 record similar mean 1-min load (18.3 and 17.5), and block 1 has no load log; block 1's seed is unrecorded (within-block comparisons are unaffected); the 10% threshold is an analysis choice; nine configurations infeasible. No cost model is presented: nine configurations are missing and the blocks are too unstable to validate a fit. <b>Future work:</b> repeated blocks in separate sessions with recorded seeds; a generator covering all 27 configurations; multi-node runs; and a validated cost model.</p>
+
+<p><b>Acknowledgment.</b> None.</p>
+<h2>References</h2>
+<div class="ref">
+<p>[1] T. Hoefler, C. Siebert and A. Lumsdaine, &ldquo;Scalable Communication Protocols for Dynamic Sparse Data Exchange,&rdquo; in <i>Proc. PPoPP</i>, 2010, pp. 159&ndash;168.</p>
+<p>[2] MPI Forum, <i>MPI: A Message-Passing Interface Standard, Version 3.1</i>, 2015.</p>
+<p>[3] Open MPI Project, <i>Open MPI v4.1.2 Documentation</i>.</p>
+<p>[4] B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>. Chapman &amp; Hall, 1993.</p>
+</div>
+
+</div>
+</body>
+</html>

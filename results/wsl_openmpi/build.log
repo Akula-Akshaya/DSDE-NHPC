@@ -1,0 +1,1 @@
+mpicc -std=gnu99 -O2 -Wall -Wextra -g -o benchmark benchmark.c pex.c pcx.c rsx.c nbx.c -lm

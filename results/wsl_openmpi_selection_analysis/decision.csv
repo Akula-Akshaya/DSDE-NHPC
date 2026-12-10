@@ -1,0 +1,41 @@
+configuration,winners_or_orders,decision
+P32 k=2 m=64 d=0.0,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=2 m=64 d=0.5,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=2 m=64 d=1.0,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=2 m=4096 d=0.0,PEX; NBX,inconclusive (fastest differs: PEX vs NBX)
+P32 k=2 m=4096 d=0.5,PCX; PCX,"inconclusive (same fastest, pairwise CI not clear)"
+P32 k=2 m=4096 d=1.0,PCX; PCX,"inconclusive (same fastest, pairwise CI not clear)"
+P32 k=2 m=262144 d=0.0,PCX; PEX,inconclusive (fastest differs: PCX vs PEX)
+P32 k=2 m=262144 d=0.5,PEX; PCX,inconclusive (fastest differs: PEX vs PCX)
+P32 k=2 m=262144 d=1.0,PCX; NBX,inconclusive (fastest differs: PCX vs NBX)
+P32 k=6 m=64 d=0.0,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=6 m=64 d=0.5,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=6 m=4096 d=0.0,PEX; PCX,inconclusive (fastest differs: PEX vs PCX)
+P32 k=6 m=4096 d=0.5,PCX; PCX,"inconclusive (same fastest, pairwise CI not clear)"
+P32 k=6 m=262144 d=0.0,PEX; PEX,"inconclusive (same fastest, pairwise CI not clear)"
+P32 k=6 m=262144 d=0.5,PCX; PEX,inconclusive (fastest differs: PCX vs PEX)
+P32 k=12 m=64 d=0.0,PCX; PCX,"PCX preferred (both blocks, CI excludes 0 vs all)"
+P32 k=12 m=4096 d=0.0,PCX; PCX,"inconclusive (same fastest, pairwise CI not clear)"
+P32 k=12 m=262144 d=0.0,PCX; PCX,"inconclusive (same fastest, pairwise CI not clear)"
+P=8 k=6 m=512 d=0.0 (reproduction),PEX,"single block only: PEX fastest, CI excludes 0 vs all"
+P=16 k=6 m=512 d=0.0 (reproduction),PCX,"single block only: PCX fastest, CI excludes 0 vs all"
+P=32 k=6 m=512 d=0.0 (reproduction),PCX,"single block only: PCX fastest, CI excludes 0 vs all"
+P=64 k=6 m=512 d=0.0 (reproduction),PCX,"single block only: PCX fastest, CI excludes 0 vs all"
+P32 k=2 m=64 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=2 m=64 d=0.5 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=2 m=64 d=1.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=2 m=4096 d=0.0 [between-block],block1 order PEX>PCX>NBX>RSX; block2 order NBX>PCX>PEX>RSX,order differs; fastest changes
+P32 k=2 m=4096 d=0.5 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=2 m=4096 d=1.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>NBX>PEX>RSX,order differs; fastest same
+P32 k=2 m=262144 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PEX>PCX>RSX>NBX,order differs; fastest changes
+P32 k=2 m=262144 d=0.5 [between-block],block1 order PEX>PCX>NBX>RSX; block2 order PCX>NBX>PEX>RSX,order differs; fastest changes
+P32 k=2 m=262144 d=1.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order NBX>PEX>PCX>RSX,order differs; fastest changes
+P32 k=6 m=64 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=6 m=64 d=0.5 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=6 m=4096 d=0.0 [between-block],block1 order PEX>PCX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order differs; fastest changes
+P32 k=6 m=4096 d=0.5 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=6 m=262144 d=0.0 [between-block],block1 order PEX>PCX>RSX>NBX; block2 order PEX>PCX>NBX>RSX,order differs; fastest same
+P32 k=6 m=262144 d=0.5 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PEX>NBX>PCX>RSX,order differs; fastest changes
+P32 k=12 m=64 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=12 m=4096 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>PEX>NBX>RSX,order same; fastest same
+P32 k=12 m=262144 d=0.0 [between-block],block1 order PCX>PEX>NBX>RSX; block2 order PCX>NBX>PEX>RSX,order differs; fastest same

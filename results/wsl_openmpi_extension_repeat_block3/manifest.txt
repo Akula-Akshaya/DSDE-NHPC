@@ -1,0 +1,39 @@
+2026-12-10T19:50:20+05:30 binary md5: 4e810d56537a488ea49cf482b492d7dc
+2026-12-10T19:50:20+05:30 block 3: 18 completed configurations; mpirun --oversubscribe -np 32; -r 200 -w 5 -s 12345
+2026-12-10T19:50:20+05:30 gate ext_P32_k2_m64_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:50:22+05:30 timed ext_P32_k2_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:50:23+05:30 gate ext_P32_k2_m4096_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:50:30+05:30 timed ext_P32_k2_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=7
+2026-12-10T19:50:31+05:30 gate ext_P32_k2_m262144_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:50:37+05:30 timed ext_P32_k2_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=6
+2026-12-10T19:50:38+05:30 gate ext_P32_k2_m64_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:50:39+05:30 timed ext_P32_k2_m64_d0.5 rc=0 rows=800 (expect 800) wall_s=1
+2026-12-10T19:50:40+05:30 gate ext_P32_k2_m4096_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:50:43+05:30 timed ext_P32_k2_m4096_d0.5 rc=0 rows=800 (expect 800) wall_s=3
+2026-12-10T19:50:44+05:30 gate ext_P32_k2_m262144_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:50:59+05:30 timed ext_P32_k2_m262144_d0.5 rc=0 rows=800 (expect 800) wall_s=15
+2026-12-10T19:51:01+05:30 gate ext_P32_k2_m64_d1.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:03+05:30 timed ext_P32_k2_m64_d1.0 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:51:04+05:30 gate ext_P32_k2_m4096_d1.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:08+05:30 timed ext_P32_k2_m4096_d1.0 rc=0 rows=800 (expect 800) wall_s=4
+2026-12-10T19:51:09+05:30 gate ext_P32_k2_m262144_d1.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:27+05:30 timed ext_P32_k2_m262144_d1.0 rc=0 rows=800 (expect 800) wall_s=18
+2026-12-10T19:51:27+05:30 gate ext_P32_k6_m64_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:29+05:30 timed ext_P32_k6_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:51:30+05:30 gate ext_P32_k6_m4096_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:32+05:30 timed ext_P32_k6_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:51:33+05:30 gate ext_P32_k6_m262144_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:51:52+05:30 timed ext_P32_k6_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=19
+2026-12-10T19:51:53+05:30 gate ext_P32_k6_m64_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:51:59+05:30 timed ext_P32_k6_m64_d0.5 rc=0 rows=800 (expect 800) wall_s=6
+2026-12-10T19:52:00+05:30 gate ext_P32_k6_m4096_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:52:02+05:30 timed ext_P32_k6_m4096_d0.5 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:52:03+05:30 gate ext_P32_k6_m262144_d0.5 rc=0 ok=4 bad=0
+2026-12-10T19:52:19+05:30 timed ext_P32_k6_m262144_d0.5 rc=0 rows=800 (expect 800) wall_s=16
+2026-12-10T19:52:20+05:30 gate ext_P32_k12_m64_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:52:22+05:30 timed ext_P32_k12_m64_d0.0 rc=0 rows=800 (expect 800) wall_s=2
+2026-12-10T19:52:23+05:30 gate ext_P32_k12_m4096_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:52:26+05:30 timed ext_P32_k12_m4096_d0.0 rc=0 rows=800 (expect 800) wall_s=3
+2026-12-10T19:52:27+05:30 gate ext_P32_k12_m262144_d0.0 rc=0 ok=4 bad=0
+2026-12-10T19:52:53+05:30 timed ext_P32_k12_m262144_d0.0 rc=0 rows=800 (expect 800) wall_s=26
+2026-12-10T19:52:53+05:30 block 3 done

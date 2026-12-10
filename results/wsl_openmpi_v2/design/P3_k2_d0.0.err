@@ -1,0 +1,4 @@
+round0 seed=12345
+rank 0 out=2 in=2
+rank 1 out=2 in=2
+rank 2 out=2 in=2

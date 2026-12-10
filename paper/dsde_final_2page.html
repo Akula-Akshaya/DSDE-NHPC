@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSDE on MPI: Reproducing PEX, PCX, RSX and NBX with an Out-Degree Skew Extension (WSL2)</title>
+<style>
+  @page { size: A4; margin: 1.5cm 1.4cm 1.4cm 1.4cm; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 8.7pt; line-height: 1.22; color: #000; text-align: justify; hyphens: auto; }
+  .page { column-count: 2; column-gap: 0.55cm; column-rule: 0.5pt solid #555; column-fill: auto; }
+  .title { column-span: all; text-align: center; margin-bottom: 3pt; }
+  h1 { font-size: 13pt; line-height: 1.15; margin: 0 0 2pt 0; }
+  .auth { font-size: 8.6pt; margin-bottom: 3pt; }
+  .env { font-size: 7.6pt; font-style: italic; border: 0.5pt solid #666; padding: 2pt 4pt; text-align: left; }
+  h2 { font-size: 9pt; margin: 5pt 0 1.5pt 0; text-transform: uppercase; break-after: avoid; }
+  p { margin: 0 0 3pt 0; }
+  .abs { font-size: 8.2pt; }
+  .abs-title { font-weight: bold; }
+  .eq { text-align: center; margin: 2pt 0; font-style: italic; font-size: 8.2pt; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 6.9pt; line-height: 1.12; margin: 2pt 0 3pt 0; break-inside: avoid; }
+  th, td { border-top: 0.45pt solid #000; border-bottom: 0.45pt solid #000; padding: 0.8pt 1.4pt; text-align: center; vertical-align: middle; }
+  th.l, td.l { text-align: left; }
+  caption { font-size: 7.4pt; text-align: left; margin-bottom: 1pt; caption-side: top; }
+  figure { margin: 2pt 0 3pt 0; break-inside: avoid; text-align: center; }
+  figure img { width: 98%; }
+  figcaption { font-size: 7.2pt; text-align: justify; line-height: 1.15; }
+  .refs { font-size: 7.2pt; line-height: 1.15; padding-left: 11pt; margin: 0; }
+  .small { font-size: 7.4pt; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="title">
+  <h1>Dynamic Sparse Data Exchange on MPI: Reproducing PEX, PCX, RSX and NBX and an Out-Degree Skew Extension</h1>
+  <div class="auth">[Author names withheld] &mdash; IIIT Bangalore</div>
+  <div class="env"><b>Measurement environment.</b> Single laptop, WSL2 Ubuntu 22.04, Open MPI 4.1.2, shared-memory transport, Intel Core i5-1135G7 (4 physical cores, 8 threads). <b>Every run with more than 4 processes is oversubscribed</b> (P=8 is 2&times;, P=16 4&times;, P=32 8&times;, P=64 16&times; the physical cores). No multi-node, cluster or network measurement is reported. These results do not reproduce the original systems.</div>
+</div>
+
+<h2>Abstract</h2>
+<p class="abs">In dynamic sparse data exchange (DSDE), processes send messages to partners they cannot identify in advance. Hoefler, Siebert and Lumsdaine (PPoPP 2010) compare four MPI protocols&mdash;personalised exchange (PEX), personalised census (PCX), remote summation (RSX) and nonblocking consensus (NBX)&mdash;and report that NBX scales best on thousands of processes. We reimplement the four protocols, validate them (108/108 correctness configurations pass), and measure them under identical workloads on one machine. The reproduction sweep uses P &isin; {8, 16, 32, 64}, k = 6, 512-byte messages and 1000 rounds. The extension sweep uses P = 32, k = 2, out-degree skew d &isin; {0, 0.5, 1.0}, message sizes 64 B to 256 KiB, and 200 rounds. PCX and PEX are faster than NBX at every tested P, and RSX is the slowest protocol. Skew increases time at 64 B and 256 KiB, by about 3.4&times; at 256 KiB, but not at 4 KiB. Several cost-model predictions are contradicted. These oversubscribed single-node results do not test the paper's scaling claim.</p>
+
+<h2>I. Introduction</h2>
+<p>Irregular applications such as graph traversal and particle migration exchange messages with a few partners that are discovered at run time. Dense collectives waste time on such patterns, which motivates DSDE protocols. Hoefler et al. attribute their advantage for NBX to logarithmic time and constant space per process, and report speedups on BlueGene/P and Cray XT systems. Their microbenchmark uses uniform random neighbourhoods and does not vary out-degree skew. We ask two questions that one machine can answer: <b>how do the four protocols compare under identical workloads, and how do out-degree skew and message size change that comparison?</b> We also test a cost model derived from the paper's bounds.</p>
+
+<h2>II. Protocols and Original Bounds</h2>
+<p><b>PEX</b> exchanges message sizes with MPI_Alltoall and then posts receives. <b>PCX</b> finds each rank's in-degree with MPI_Reduce_scatter. <b>RSX</b> increments remote counters with MPI_Accumulate between two fences. <b>NBX</b> posts MPI_Issend to each destination, polls with MPI_Iprobe, and enters MPI_Ibarrier once its sends complete. NBX's correctness relies on the paper's Theorem 5, option 4: a synchronous send completes only when the receive has started. Under LogGP, the paper gives &Theta;(P) time and space for PEX and PCX, and &Theta;(log P) time with &Theta;(1) space for RSX and NBX. Its worst case for NBX is T'<sub>NBX</sub> = T<sub>NBX</sub> + L + k<sub>max</sub>&middot;o (Eq. 2).</p>
+
+<h2>III. Implementation and Validation</h2>
+<p>The code is C with MPI-3.1 calls, built with <code>-std=gnu99 -O2 -Wall -Wextra</code>; it compiles with zero warnings under Open MPI 4.1.2. Each repetition generates one neighbour list, and all four protocols receive that list in an order rotated by the repetition index. Receive buffers are preallocated before timing, and out-of-range out-degree is an error rather than a silent clamp. The <code>-v</code> check verifies, on every rank, in-degree, message sizes, source uniqueness, every payload byte and global send/receive counts (Table I).</p>
+<table>
+<caption>TABLE I. Correctness (final code).</caption>
+<tr><th class="l">Test</th><th>Runs</th><th>Result</th></tr>
+<tr><td class="l">Validation matrix: P&isin;{2,3,4,5,8}, k&isin;{1,2,P&minus;1}, d&isin;{0,1.5,3}, m&isin;{1,64,4096} B</td><td>108</td><td>all pass</td></tr>
+<tr><td class="l">Generator audit: sums, bounds, determinism, in-degree (P up to 64)</td><td>186</td><td>0 errors</td></tr>
+<tr><td class="l">Reproduction and extension gates (1 rep, <code>-v</code>)</td><td>13</td><td>all pass</td></tr>
+</table>
+
+<h2>IV. Methodology</h2>
+<p><b>Workloads.</b> Each rank's out-degree comes from a seeded generator: with skew d, ranks are weighted by (pos+1)<sup>&minus;d</sup>, rounded to [1, P&minus;1], and corrected to total P&middot;k. Skew acts on senders. For the extension (P=32, k=2) the generator gives maximum out-degree k<sub>max</sub> = 2, 8, 16 and maximum in-degree s<sub>max</sub> = 6, 5, 5 at d = 0, 0.5, 1.0. The reproduction uses k = 6 at every P, and the two designs are never pooled. <b>Measurement.</b> Each round starts with a barrier and is timed with MPI_Wtime on every rank. The reported value is the maximum over ranks. The reproduction uses 1000 rounds per protocol per P, and the extension uses 200 rounds per protocol per configuration; both use 5 untimed warm-ups. <b>Statistics.</b> We report medians, quartiles and 95% bootstrap intervals of the median (2000 resamples, fixed seed). Paired differences (protocol minus NBX) use the same rounds and neighbour lists. No measurement was removed. <b>Deviations.</b> Message size is fixed per run, not random; time is per round, not accumulated; RSX uses two fences per round; NBX holds k send requests.</p>
+
+<h2>V. Reproduction Results (P = 8&ndash;64, oversubscribed)</h2>
+<table>
+<caption>TABLE II. Reproduction: k=6, m=512 B, d=0. Median time per round in &mu;s [95% CI of median]; 1000 rounds.</caption>
+<tr><th>P</th><th>PEX</th><th>PCX</th><th>RSX</th><th>NBX</th></tr>
+<tr><td>8</td><td>61.1 [55.0, 67.3]</td><td>64.8 [61.3, 69.6]</td><td>114.6 [111.9, 117.4]</td><td>84.7 [80.1, 87.1]</td></tr>
+<tr><td>16</td><td>131.7 [130.5, 133.3]</td><td>124.4 [122.7, 125.8]</td><td>186.8 [184.5, 188.9]</td><td>138.6 [136.7, 140.6]</td></tr>
+<tr><td>32</td><td>403.0 [395.9, 410.8]</td><td>397.2 [390.0, 403.6]</td><td>636.9 [626.7, 645.4]</td><td>445.6 [440.6, 452.7]</td></tr>
+<tr><td>64</td><td>1594.7 [1543.0, 1632.7]</td><td>1499.0 [1466.4, 1543.8]</td><td>2508.0 [2426.1, 2641.2]</td><td>1808.7 [1772.9, 1855.7]</td></tr>
+</table>
+<figure>
+<img src="figures/fig_reproduction.png" alt="Reproduction scaling">
+<figcaption><b>Fig. 1.</b> Median time per round versus P, with 95% bootstrap intervals of the median. WSL2, Open MPI 4.1.2, all points oversubscribed.</figcaption>
+</figure>
+<p>The ordering is the same at every P: PCX and PEX are fastest (within 2&ndash;6% of each other for P &ge; 16), NBX is 1.1&ndash;1.3&times; slower than PCX, and RSX is 1.5&ndash;1.8&times; slower than PCX. Paired differences exclude zero at every P: NBX&minus;PCX is +6, +14, +52 and +241 &mu;s, and RSX&minus;NBX is +23, +51, +194 and +758 &mu;s for P = 8, 16, 32 and 64. From P = 8 to 64 every protocol grows 21&ndash;26&times;, a factor of 8 in P, so the protocols do not separate in growth rate. Because all points are oversubscribed, these curves mostly show scheduling cost. The paper's advantage for NBX appears at network scale, and this experiment cannot test it.</p>
+
+<h2>VI. Cost Model and Analysis</h2>
+<p>Per round, with L latency, o per-message overhead, o<sub>p</sub> probe cost, G per-byte gap, and k<sub>max</sub>, s<sub>max</sub> the largest out- and in-degrees, the model gives T<sub>PEX</sub> &asymp; T<sub>A2A</sub>(P) + L + (k<sub>max</sub>+s<sub>max</sub>)o + max(k<sub>max</sub>,s<sub>max</sub>)mG, with T<sub>PCX</sub> and T<sub>RSX</sub> built the same way from a reduce-scatter, or two fences plus accumulates, and T<sub>NBX</sub> from k<sub>max</sub>o, L, the handshake, s<sub>max</sub>(o+o<sub>p</sub>) and a log P barrier. Table III lists the predictions and verdicts. We correct our earlier cost statement that PCX depends only on in-degree: its send side also pays k<sub>max</sub>o.</p>
+<table>
+<caption>TABLE III. Predictions and verdicts.</caption>
+<tr><th class="l">Prediction</th><th class="l">Measured evidence</th><th>Verdict</th></tr>
+<tr><td class="l">P1. Dense protocols (PEX, PCX) grow faster with P</td><td class="l">Growth P=8&rarr;64: PEX 26.1&times;, PCX 23.1&times;, NBX 21.4&times;, RSX 21.9&times;</td><td>not supported</td></tr>
+<tr><td class="l">P2. RSX is slower than NBX</td><td class="l">Significant at all four P and in 8 of 9 extension configurations</td><td>supported</td></tr>
+<tr><td class="l">P3. PCX insensitive to skew; NBX, RSX increase</td><td class="l">s<sub>max</sub> flat as predicted, but PCX rises 1.44&times; at 64 B and 3.46&times; at 256 KiB</td><td>contradicted for PCX</td></tr>
+<tr><td class="l">P4. Protocol spread shrinks with message size</td><td class="l">Max/min median at d=0: 1.40 (64 B), 1.42 (4 KiB), 1.20 (256 KiB)</td><td>not monotone</td></tr>
+</table>
+<p><b>Bandwidth.</b> At 256 KiB, PCX's median rises from 4404 to 15222 &mu;s as k<sub>max</sub> goes from 2 to 16. Two-point fitting gives b &asymp; 0.77 ms per unit of k<sub>max</sub> and c &asymp; 2.9 ms. Message-size slopes at d=0 imply about 7 ns/B, against 2.9 ns/B from the skew slope, so the linear bandwidth term is only approximate here. <b>Unexplained.</b> (i) PEX beats NBX everywhere: plausibly because shared-memory 4-byte count exchange is cheap; this says nothing about network latency. (ii) RSX's penalty over NBX grows faster than log P, which we attribute tentatively to oversubscribed fence synchronisation. (iii) No skew effect at 4 KiB: NBX's intervals at d=0 and d=1 overlap, and we have no explanation.</p>
+
+<h2>VII. Extension: Out-Degree Skew and Message Size</h2>
+<p>Table IV gives medians for the 3&times;3 design (P=32, k=2, 200 rounds). Fig. 2 shows the ratio of medians at d = 1.0 to d = 0. Intervals for the ratio were not computed; the table's confidence intervals are in the repository.</p>
+<table>
+<caption>TABLE IV. Extension medians, &mu;s (P=32, k=2, 200 rounds per protocol).</caption>
+<tr><th>m</th><th>d</th><th>PEX</th><th>PCX</th><th>RSX</th><th>NBX</th></tr>
+<tr><td>64 B</td><td>0</td><td>354</td><td>351</td><td>492</td><td>401</td></tr>
+<tr><td>64 B</td><td>0.5</td><td>546</td><td>512</td><td>848</td><td>646</td></tr>
+<tr><td>64 B</td><td>1.0</td><td>562</td><td>505</td><td>974</td><td>730</td></tr>
+<tr><td>4 KiB</td><td>0</td><td>604</td><td>610</td><td>857</td><td>626</td></tr>
+<tr><td>4 KiB</td><td>0.5</td><td>667</td><td>607</td><td>964</td><td>682</td></tr>
+<tr><td>4 KiB</td><td>1.0</td><td>595</td><td>558</td><td>992</td><td>626</td></tr>
+<tr><td>256 KiB</td><td>0</td><td>4423</td><td>4404</td><td>5284</td><td>4980</td></tr>
+<tr><td>256 KiB</td><td>0.5</td><td>6493</td><td>7008</td><td>7765</td><td>7234</td></tr>
+<tr><td>256 KiB</td><td>1.0</td><td>16575</td><td>15222</td><td>19960</td><td>17033</td></tr>
+</table>
+<figure>
+<img src="figures/fig_skew_ratio.png" alt="Skew ratio by protocol and size">
+<figcaption><b>Fig. 2.</b> Ratio of median time at d=1.0 to d=0.0, by protocol and message size (P=32, k=2). Ratios of medians only.</figcaption>
+</figure>
+<p><b>Skew.</b> At 64 B, every protocol slows with skew: NBX 1.82&times;, RSX 1.98&times;, PEX 1.59&times;, PCX 1.44&times;. At 256 KiB all four slow by 3.4&ndash;3.8&times;. At 4 KiB none changes beyond its intervals. <b>Sensitivity.</b> RSX and NBX are most sensitive at 64 B and PCX least, but the ranking changes with size, and no protocol is insensitive at every size. <b>Large messages.</b> At d=0 and 256 KiB, PCX and PEX are faster than NBX, with paired intervals excluding zero (&minus;733 and &minus;746 &mu;s). At d=1 no protocol differs from NBX significantly except RSX. <b>RSX.</b> RSX is slowest at 64 B and 4 KiB. At 256 KiB its penalty over NBX appears only with skew (+1062 &mu;s at d=0.5, +3403 &mu;s at d=1). <b>Interaction.</b> Skew matters at the two ends of the size range but not at 4 KiB. We cannot confirm this pattern without more message sizes and repetitions.</p>
+
+<h2>VIII. Comparison with the Original Paper and Limitations</h2>
+<p>The original results come from BlueGene/P, Cray XT and Myrinet systems at 2,048 to 16,384 processes, with hardware barriers, random 1&ndash;1024 B messages, and reported speedups of 5.6&times;, 3.8&times;, 28.9&times;, 15.8&times; and 14.1&times;. Our study is one laptop, P &le; 64, oversubscribed, with no network. We neither reproduce nor contradict those figures. Within our setting NBX is 1.1&ndash;1.3&times; slower than PCX at every P. <b>Limitations:</b> (1) oversubscription at every P &ge; 8, which dominates the times; (2) a single node with shared memory, so no multi-node claim is made; (3) Open MPI 4.1.2 instead of the cluster's Intel MPI 2018; (4) fixed message sizes; (5) heavy tails: single rounds reach 378&times; the median, and 0.5&ndash;27.5% of rounds exceed 5&times; their protocol's median; medians and intervals are robust to this, and no sample was removed; (6) RSX's memory-model behaviour is not established; (7) skew acts on senders only. The cluster's PBS jobs were held by the scheduler throughout, so no cluster measurement exists.</p>
+
+<h2>IX. Conclusion</h2>
+<p>On a single shared-memory machine under oversubscription, PCX and PEX are the fastest of the four protocols, NBX is 1.1&ndash;1.3&times; slower than PCX, and RSX is the slowest. Out-degree skew increases time at 64 B and 256 KiB but not at 4 KiB. Several cost-model predictions are contradicted, and two statements in the model were corrected. The paper's scaling claim needs a networked, non-oversubscribed run, which we did not have. The cluster scripts are ready for that test.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>T. Hoefler, C. Siebert, A. Lumsdaine, &ldquo;Scalable Communication Protocols for Dynamic Sparse Data Exchange,&rdquo; <i>Proc. PPoPP</i>, 2010, pp. 159&ndash;168.</li>
+<li>A. Alexandrov <i>et al.</i>, &ldquo;LogGP: Incorporating Long Messages into the LogP Model,&rdquo; <i>J. Par. Distrib. Comp.</i>, 44(1), 1995.</li>
+<li>MPI Forum, <i>MPI: A Message-Passing Interface Standard, Version 3.1</i>, 2015.</li>
+<li>B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman &amp; Hall, 1993.</li>
+<li>Open MPI v4.1.2 documentation.</li>
+</ol>
+<p class="small">Full statistics, paired comparisons, outlier report and raw data: <i>results/wsl_openmpi/</i> (omitted here for space). Long version: <i>paper/dsde_final_v3.pdf</i>.</p>
+
+</div>
+</body>
+</html>

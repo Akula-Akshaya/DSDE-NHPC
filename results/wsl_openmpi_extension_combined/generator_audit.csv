@@ -1,0 +1,10 @@
+k,d,rounds,kout_min,kout_max,cv_out_mean,sum_or_mismatch_errors
+2,0.0,not audited (infeasible; not run),,,,
+2,0.5,not audited (infeasible; not run),,,,
+2,1.0,not audited (infeasible; not run),,,,
+6,0.0,200,6,6,0.0000,0
+6,0.5,200,19,19,0.5652,0
+6,1.0,not audited (infeasible; not run),,,,
+12,0.0,200,12,12,0.0000,0
+12,0.5,not audited (infeasible; not run),,,,
+12,1.0,not audited (infeasible; not run),,,,

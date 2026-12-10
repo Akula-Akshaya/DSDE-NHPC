@@ -1,0 +1,25 @@
+#!/bin/bash
+# run_sweep.pbs — PBS job template for DSDE parameter sweep
+# Cluster: 172.16.201.12  User: student4  Intel MPI 2018
+#
+# This script is called by run_all.sh with environment variables:
+#   NP, K, M, D, REPS, OUTFILE
+#
+#PBS -N dsde_${NP}p_k${K}_m${M}
+#PBS -l nodes=${NODES}:ppn=${PPN}
+#PBS -l walltime=00:20:00
+#PBS -j oe
+
+PROJECT=/home/student4/BT2024215/DSDE_Project
+RESULTS=$PROJECT/results/raw
+
+# Load Intel MPI 2018
+source /opt/intel/impi/2018.2.199/bin64/mpivars.sh intel64
+
+cd $PROJECT/src
+
+# Run benchmark; redirect output to results file
+mpirun -n $NP ./benchmark -k $K -m $M -d $D -r $REPS -s 42 \
+    >> $RESULTS/out_${NP}p_k${K}_m${M}_d${D}.csv
+
+echo "Job done: NP=$NP K=$K M=$M D=$D REPS=$REPS" >&2

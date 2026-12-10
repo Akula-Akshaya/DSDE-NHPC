@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSDE Protocols on MPI: Validation and a Skew Study Design</title>
+<style>
+  @page { size: A4; margin: 1.4cm 1.5cm 1.4cm 1.5cm; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 9.4pt; line-height: 1.2; color: #000; margin: 0; }
+  h1 { font-size: 13pt; text-align: center; margin: 0 0 2pt 0; }
+  .auth { text-align: center; font-size: 9pt; margin-bottom: 3pt; }
+  .draft { text-align: center; font-size: 8.2pt; font-style: italic; border: 0.6pt solid #666; padding: 2pt; margin-bottom: 4pt; }
+  h2 { font-size: 9.6pt; margin: 5pt 0 1.5pt 0; text-transform: uppercase; }
+  p { margin: 0 0 3pt 0; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 2pt 0 3pt 0; }
+  th, td { border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 1pt 2.5pt; text-align: center; }
+  caption { font-size: 8.3pt; margin-bottom: 1pt; text-align: left; }
+  .pending { color: #7a0000; font-style: italic; }
+  .eq { text-align: center; margin: 2pt 0; font-style: italic; }
+  ol.refs { font-size: 8pt; padding-left: 13pt; margin: 0; }
+  .small { font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<h1>Validating Dynamic Sparse Data Exchange on MPI, and a Degree-Skew Study Design</h1>
+<div class="auth">[Your Name], CSE, IIIT Bangalore &mdash; [email]</div>
+<div class="draft">Draft v2. Correctness and workload results are measured locally (Open MPI, non-cluster). Cluster performance results are pending and none are reported.</div>
+
+<h2>Abstract</h2>
+<p>Hoefler, Siebert and Lumsdaine (PPoPP 2010) compare four protocols for dynamic sparse data exchange (DSDE): PEX, PCX, RSX and NBX. Their bounds depend on the maximum neighbourhood size k<sub>max</sub>, but their benchmark varies only uniform random neighbourhoods. We reimplement the four protocols in C/MPI, validate them, and verify the workload generator we use for a controlled out-degree skew study. Local validation passes 135 configurations with payload and count checks, and a fault-injection test confirms the checks detect errors. The generator preserves total traffic for all tested configurations and raises out-degree skew while leaving in-degree skew small. Cluster timing has not been obtained because of a scheduler hold; we report no performance numbers.</p>
+
+<h2>I. Introduction</h2>
+<p>Irregular applications such as graph traversal and particle migration exchange messages with a few peers whose identities are discovered at run time. Dense collectives waste time and memory on such patterns, which motivates the DSDE protocols. The original paper shows NBX, a nonblocking-consensus protocol, to scale best at large process counts. Its benchmark, however, uses a fixed out-degree k and random sizes between 1 and 1024 B, and does not separate the effect of neighbourhood imbalance. Our question is: <b>how do the out-degree distribution and message size change the relative performance of NBX, PCX and RSX?</b> We first establish that our implementation is correct and that our workload generator does what we claim; the performance study is planned but not yet executed.</p>
+
+<h2>II. Protocols and the Original Bounds</h2>
+<p>All four protocols send one message per destination. <b>PEX</b> exchanges message sizes with MPI_Alltoall and then posts receives. <b>PCX</b> computes each rank's in-degree s<sub>i</sub> with MPI_Reduce_scatter. <b>RSX</b> increments remote counters with MPI_Accumulate between two fences. <b>NBX</b> starts synchronous sends (MPI_Issend), polls with MPI_Iprobe, and enters a nonblocking barrier (MPI_Ibarrier) once its sends complete; it terminates when the barrier completes. The paper's bounds (LogGP, small data) are: PEX and PCX take &Theta;(P) time and space; RSX takes &Theta;(log P) time and &Theta;(1) space; NBX takes &Theta;(log P) time and &Theta;(1) space. For NBX with explicit synchronisation, the paper gives the worst case</p>
+<div class="eq">T'<sub>NBX</sub>(P) = T<sub>NBX</sub>(P) + L + k<sub>max</sub>&middot;o &nbsp;&nbsp; (paper Eq. 2)</div>
+<p>Correctness of NBX requires one of four consistency conditions (paper Thm 5). Our implementation relies on the fourth: a synchronous send completes only when reception has started, so each sender enters the barrier only after every one of its messages has been matched by a receive, and every rank keeps receiving until the barrier completes.</p>
+
+<h2>III. Implementation</h2>
+<p>The code (C, MPI-3.1 calls, <code>-std=gnu99</code>) shares one benchmark harness. Each round generates the same neighbour lists for all four protocols from a deterministic SplitMix64 seed. Payloads and request arrays are allocated before the barrier, so the timed region covers only protocol work. The RSX window is created once and reused, which matches the paper's assumption that synchronisation structures are amortised. Three deviations from the paper are kept on purpose: (i) RSX issues two fences per round, where the paper's formula counts one global synchronisation; (ii) NBX holds k requests and buffers, so its implementation space is &Theta;(k) rather than &Theta;(1); (iii) message sizes are fixed per run, not random. A first version called an undefined RSX function and never created the window; this was fixed before any test was run.</p>
+
+<h2>IV. Validation Evidence (local, not cluster)</h2>
+<table>
+<caption>Table I. Correctness evidence. Local Open MPI 4.1.2 on 8 oversubscribed cores; checks are run with <code>-v</code>.</caption>
+<tr><th>Test</th><th>Configurations</th><th>Result</th></tr>
+<tr><td>Validation matrix: P &isin; {2,3,4,5,8}, k &isin; {1,2,P&minus;1}, d &isin; {0,1.5,3}, m &isin; {1,64,4096} B</td><td>135 runs (1080 protocol checks)</td><td>all pass; 0 errors</td></tr>
+<tr><td>Fault injection: payload generator off by one byte (scratch copy)</td><td>PEX, P=4</td><td>VALIDATION FAILED, as required</td></tr>
+<tr><td>Zero-message path: k=0, d=0 (scratch copy, clamp removed)</td><td>P &isin; {2,4,8}, all four protocols</td><td>all pass; 0 errors</td></tr>
+<tr><td>Generator audit: sum(deg)=P&middot;k, bounds, no self/duplicate destinations, determinism, in-degree sum</td><td>186 (P up to 64)</td><td>0 errors</td></tr>
+</table>
+<p>These checks test correctness on one node with shared-memory transport. They do not test Intel MPI 2018 or any network, and they say nothing about performance.</p>
+
+<h2>V. Workload: Out-Degree Skew</h2>
+<p>For a target mean k and skew d, we weight ranks by (pos+1)<sup>&minus;d</sup> over a random ordering, round to integers in [1, P&minus;1], and correct rounding until sum(deg)=P&middot;k. Table II shows the measured effect for P=32, k=4. The out-degree CV rises with d, but the maximum out-degree saturates at P&minus;1=31 for d &ge; 1. In-degree maxima do not grow: the generator skews senders, not receivers.</p>
+<table>
+<caption>Table II. Measured workload statistics, P=32, k=4, seed 12345 (not runtimes).</caption>
+<tr><th>d</th><th>0</th><th>0.5</th><th>1.0</th><th>1.5</th><th>2.0</th><th>3.0</th></tr>
+<tr><td>CV(out-degree)</td><td>0.000</td><td>0.596</td><td>1.454</td><td>1.896</td><td>2.128</td><td>2.187</td></tr>
+<tr><td>max out-degree</td><td>4</td><td>14</td><td>31</td><td>31</td><td>31</td><td>31</td></tr>
+<tr><td>max in-degree</td><td>9</td><td>11</td><td>8</td><td>8</td><td>7</td><td>7</td></tr>
+</table>
+<p><b>Prediction (derived, untested).</b> The paper's bound for NBX and RSX contains k<sub>max</sub>&middot;o, and RSX issues k accumulates per rank. So their time should rise with d. PCX's per-round work depends on P and on the in-degree, which Table II shows is flat. Hence PCX should be close to flat in d, while NBX and RSX increase. This is falsifiable: a non-zero PCX slope with a 95% confidence interval excluding zero, or a flat NBX slope, would reject it. A separate prediction holds for message size: the gap term m&middot;G becomes the critical path only for large m, so the ordering may change across sizes.</p>
+
+<h2>VI. Experimental Plan (not executed)</h2>
+<p>Cluster timing needs a working PBS start. Our validation job and a one-line diagnostic were accepted by the scheduler but held (run_count 21, exit &minus;10) and never ran. Once a run is possible, the planned matrix is: (1) validation with <code>-v</code> at P=4; (2) P-scaling at d=0, k=4, m=64, P in a set fixed by the node query, 10 repetitions after 1 warm-up, reporting median and bootstrap 95% CI; (3) skew at fixed P, k, m with d in {0, 1, 3} and d=1.5 excluded because it saturates at P=32; (4) message size m in {1, 64, 512, 4096} B at two skew levels. All four protocols run on identical neighbour lists, so comparisons are paired.</p>
+
+<h2>VII. Comparison with the Original Paper</h2>
+<p>The paper reports, for 8,192 BlueGene/P processes, NBX 5.6&times; faster than a best-known algorithm in a sparse-exchange microbenchmark, and a BFS speedup of up to 28.9&times;; for 16,384 Jaguar CPUs it reports 3.8&times;. These use hardware barriers, different networks and scales, and benchmarks we do not have. <span class="pending">We have not reproduced or contradicted any of these numbers.</span> The paper's BFS baseline for 28.9&times; is not named in the text we read; the 15.8&times;/14.1&times; PCX comparison is at 2,048 processes, which is also out of our reach.</p>
+
+<h2>VIII. Conclusion</h2>
+<p>We have a validated implementation of the four protocols, a workload generator whose properties are measured, and a concrete skew prediction derived from the paper's own bound. Performance on a cluster is the missing evidence; the study is designed to produce it, and no claim about performance is made here.</p>
+
+<h2>Acknowledgment</h2>
+<p class="small">An AI assistant (Claude) helped write the code, the validation scripts and this text. All local runs were executed by the authors; numbers in Tables I and II come from those runs.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>T. Hoefler, C. Siebert, A. Lumsdaine, &ldquo;Scalable Communication Protocols for Dynamic Sparse Data Exchange,&rdquo; <i>Proc. PPoPP</i>, 2010, pp. 159&ndash;168.</li>
+<li>A. Alexandrov et al., &ldquo;LogGP: Incorporating long messages into the LogP model,&rdquo; <i>J. Par. Distrib. Comp.</i>, 44(1), 1995.</li>
+<li>MPI Forum, <i>MPI: A Message-Passing Interface Standard, Version 3.1</i>, 2015.</li>
+</ol>
+
+</body>
+</html>
